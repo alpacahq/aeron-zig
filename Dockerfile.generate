@@ -12,8 +12,11 @@ COPY --from=glibc /usr/local/include/ include/
 # Translate aeron_context.h and its includes into the bindings imported by aeron.zig.
 # The target sets C type sizes and layouts to match the driver, even on ARM hosts.
 RUN zig translate-c -target x86_64-linux-gnu -lc -Iinclude include/aeron_context.h > aeronc.zig
-COPY src/aeron.zig .
-RUN zig fmt --check aeron.zig aeronc.zig && zig test aeron.zig -target x86_64-linux-musl
+COPY src/aeron.zig src/compile_test.zig ./
+RUN zig fmt --check *.zig && \
+    zig test aeron.zig && \
+    zig test compile_test.zig -target x86_64-linux-gnu -fno-emit-bin && \
+    zig test compile_test.zig -target x86_64-linux-musl -fno-emit-bin
 
 # BuildKit exports this stage directly into the checkout, so paths must match the repo.
 FROM scratch

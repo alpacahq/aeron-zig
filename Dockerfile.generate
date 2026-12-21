@@ -1,0 +1,27 @@
+ARG AERON_VERSION
+ARG DRIVER_PLATFORM=linux/amd64
+FROM --platform=$DRIVER_PLATFORM gcr.io/alpacahq/aeron-driver-c:v${AERON_VERSION} AS glibc
+FROM --platform=$DRIVER_PLATFORM gcr.io/alpacahq/aeron-driver-c:v${AERON_VERSION}-alpine AS musl
+
+# Run translate-c natively: the x86-64 Zig compiler can crash under Rosetta.
+FROM --platform=$BUILDPLATFORM alpine:3.24 AS generator
+RUN apk add --no-cache 'zig~0.16.0'
+
+WORKDIR /work
+COPY --from=glibc /usr/local/include/ include/
+# Translate aeron_context.h and its includes into the bindings imported by aeron.zig.
+# The target sets C type sizes and layouts to match the driver, even on ARM hosts.
+RUN zig translate-c -target x86_64-linux-gnu -lc -Iinclude include/aeron_context.h > aeronc.zig
+COPY src/aeron.zig src/compile_test.zig ./
+RUN zig fmt --check *.zig && \
+    zig test aeron.zig && \
+    zig test compile_test.zig -target x86_64-linux-gnu -fno-emit-bin && \
+    zig test compile_test.zig -target x86_64-linux-musl -fno-emit-bin
+
+# BuildKit exports this stage directly into the checkout, so paths must match the repo.
+FROM scratch
+COPY --from=generator /work/aeronc.zig /src/aeronc.zig
+COPY --from=glibc /usr/local/lib/libaeron.so /lib/libaeron_libc.so
+COPY --from=glibc /usr/local/lib/libaeron_static.a /lib/libaeron_static_libc.a
+COPY --from=musl /usr/local/lib/libaeron.so /lib/libaeron_musl.so
+COPY --from=musl /usr/local/lib/libaeron_static.a /lib/libaeron_static_musl.a

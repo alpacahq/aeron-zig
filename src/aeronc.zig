@@ -231,7 +231,7 @@ pub const struct___pthread_mutex_s = extern struct {
     __nusers: c_uint = 0,
     __kind: c_int = 0,
     __spins: c_short = 0,
-    __elision: c_short = 0,
+    __unused: c_short = 0,
     __list: __pthread_list_t = @import("std").mem.zeroes(__pthread_list_t),
 };
 pub const struct___pthread_rwlock_arch_t = extern struct {
@@ -243,8 +243,7 @@ pub const struct___pthread_rwlock_arch_t = extern struct {
     __pad4: c_uint = 0,
     __cur_writer: c_int = 0,
     __shared: c_int = 0,
-    __rwelision: i8 = 0,
-    __pad1: [7]u8 = @import("std").mem.zeroes([7]u8),
+    __pad1: c_ulong = 0,
     __pad2: c_ulong = 0,
     __flags: c_uint = 0,
 };
@@ -368,6 +367,10 @@ pub const pthread_mutex_t = extern union {
     pub const pthread_mutex_getprioceiling = __root.pthread_mutex_getprioceiling;
     pub const pthread_mutex_setprioceiling = __root.pthread_mutex_setprioceiling;
     pub const pthread_mutex_consistent = __root.pthread_mutex_consistent;
+    pub const aeron_mutex_init = __root.aeron_mutex_init;
+    pub const aeron_mutex_destroy = __root.aeron_mutex_destroy;
+    pub const aeron_mutex_lock = __root.aeron_mutex_lock;
+    pub const aeron_mutex_unlock = __root.aeron_mutex_unlock;
     pub const init = __root.pthread_mutex_init;
     pub const destroy = __root.pthread_mutex_destroy;
     pub const trylock = __root.pthread_mutex_trylock;
@@ -507,9 +510,6 @@ pub extern fn jrand48_r(__xsubi: [*c]c_ushort, noalias __buffer: [*c]struct_dran
 pub extern fn srand48_r(__seedval: c_long, __buffer: [*c]struct_drand48_data) c_int;
 pub extern fn seed48_r(__seed16v: [*c]c_ushort, __buffer: [*c]struct_drand48_data) c_int;
 pub extern fn lcong48_r(__param: [*c]c_ushort, __buffer: [*c]struct_drand48_data) c_int;
-pub extern fn arc4random() __uint32_t;
-pub extern fn arc4random_buf(__buf: ?*anyopaque, __size: usize) void;
-pub extern fn arc4random_uniform(__upper_bound: __uint32_t) __uint32_t;
 pub extern fn malloc(__size: usize) ?*anyopaque;
 pub extern fn calloc(__nmemb: usize, __size: usize) ?*anyopaque;
 pub extern fn realloc(__ptr: ?*anyopaque, __size: usize) ?*anyopaque;
@@ -564,24 +564,18 @@ pub extern fn wcstombs(noalias __s: [*c]u8, noalias __pwcs: [*c]const wchar_t, _
 pub extern fn rpmatch(__response: [*c]const u8) c_int;
 pub extern fn getsubopt(noalias __optionp: [*c][*c]u8, noalias __tokens: [*c]const [*c]u8, noalias __valuep: [*c][*c]u8) c_int;
 pub extern fn getloadavg(__loadavg: [*c]f64, __nelem: c_int) c_int;
-pub const aeron_error_handler_t = ?*const fn (clientd: ?*anyopaque, errcode: c_int, message: [*c]const u8) callconv(.c) void;
-pub const struct_aeron_client_registering_resource_stct = opaque {
-    pub const aeron_publication_async_destination_poll = __root.aeron_publication_async_destination_poll;
-    pub const aeron_exclusive_publication_async_destination_poll = __root.aeron_exclusive_publication_async_destination_poll;
-    pub const aeron_subscription_async_destination_poll = __root.aeron_subscription_async_destination_poll;
-    pub const aeron_async_add_counter_get_registration_id = __root.aeron_async_add_counter_get_registration_id;
-    pub const aeron_async_add_publication_get_registration_id = __root.aeron_async_add_publication_get_registration_id;
-    pub const aeron_async_add_exclusive_exclusive_publication_get_registration_id = __root.aeron_async_add_exclusive_exclusive_publication_get_registration_id;
-    pub const aeron_async_add_exclusive_publication_get_registration_id = __root.aeron_async_add_exclusive_publication_get_registration_id;
-    pub const aeron_async_add_subscription_get_registration_id = __root.aeron_async_add_subscription_get_registration_id;
-    pub const aeron_async_destination_get_registration_id = __root.aeron_async_destination_get_registration_id;
-    pub const poll = __root.aeron_publication_async_destination_poll;
-    pub const id = __root.aeron_async_add_counter_get_registration_id;
+pub const struct___va_list_tag_2 = extern struct {
+    unnamed_0: c_uint = 0,
+    unnamed_1: c_uint = 0,
+    unnamed_2: ?*anyopaque = null,
+    unnamed_3: ?*anyopaque = null,
 };
-pub const aeron_async_add_publication_t = struct_aeron_client_registering_resource_stct;
-pub const aeron_on_new_publication_t = ?*const fn (clientd: ?*anyopaque, async: ?*aeron_async_add_publication_t, channel: [*c]const u8, stream_id: i32, session_id: i32, correlation_id: i64) callconv(.c) void;
-pub const aeron_async_add_subscription_t = struct_aeron_client_registering_resource_stct;
-pub const aeron_on_new_subscription_t = ?*const fn (clientd: ?*anyopaque, async: ?*aeron_async_add_subscription_t, channel: [*c]const u8, stream_id: i32, correlation_id: i64) callconv(.c) void;
+pub const __builtin_va_list = [1]struct___va_list_tag_2;
+pub const va_list = __builtin_va_list;
+pub const __gnuc_va_list = __builtin_va_list;
+pub const aeron_error_handler_t = ?*const fn (clientd: ?*anyopaque, errcode: c_int, message: [*c]const u8) callconv(.c) void;
+pub const aeron_on_new_publication_t = ?*const fn (clientd: ?*anyopaque, channel: [*c]const u8, stream_id: i32, session_id: i32, correlation_id: i64) callconv(.c) void;
+pub const aeron_on_new_subscription_t = ?*const fn (clientd: ?*anyopaque, channel: [*c]const u8, stream_id: i32, correlation_id: i64) callconv(.c) void;
 pub const struct_aeron_subscription_stct = opaque {
     pub const aeron_subscription_poll = __root.aeron_subscription_poll;
     pub const aeron_subscription_controlled_poll = __root.aeron_subscription_controlled_poll;
@@ -616,9 +610,9 @@ pub const struct_aeron_subscription_stct = opaque {
 };
 pub const aeron_subscription_t = struct_aeron_subscription_stct;
 pub const struct_aeron_image_stct = opaque {
+    pub const aeron_image_release = __root.aeron_image_release;
     pub const aeron_image_constants = __root.aeron_image_constants;
     pub const aeron_image_position = __root.aeron_image_position;
-    pub const aeron_image_set_position = __root.aeron_image_set_position;
     pub const aeron_image_is_end_of_stream = __root.aeron_image_is_end_of_stream;
     pub const aeron_image_end_of_stream_position = __root.aeron_image_end_of_stream_position;
     pub const aeron_image_active_transport_count = __root.aeron_image_active_transport_count;
@@ -627,17 +621,16 @@ pub const struct_aeron_image_stct = opaque {
     pub const aeron_image_controlled_poll = __root.aeron_image_controlled_poll;
     pub const aeron_image_bounded_poll = __root.aeron_image_bounded_poll;
     pub const aeron_image_bounded_controlled_poll = __root.aeron_image_bounded_controlled_poll;
-    pub const aeron_image_controlled_peek = __root.aeron_image_controlled_peek;
     pub const aeron_image_block_poll = __root.aeron_image_block_poll;
     pub const aeron_image_is_closed = __root.aeron_image_is_closed;
     pub const aeron_image_reject = __root.aeron_image_reject;
+    pub const release = __root.aeron_image_release;
     pub const constants = __root.aeron_image_constants;
     pub const position = __root.aeron_image_position;
     pub const stream = __root.aeron_image_is_end_of_stream;
     pub const count = __root.aeron_image_active_transport_count;
     pub const revoked = __root.aeron_image_is_publication_revoked;
     pub const poll = __root.aeron_image_poll;
-    pub const peek = __root.aeron_image_controlled_peek;
     pub const closed = __root.aeron_image_is_closed;
     pub const reject = __root.aeron_image_reject;
 };
@@ -697,36 +690,55 @@ pub const struct_aeron_mapped_file_stct = extern struct {
     length: usize = 0,
     pub const aeron_map_new_file = __root.aeron_map_new_file;
     pub const aeron_map_existing_file = __root.aeron_map_existing_file;
+    pub const aeron_map_readonly_file = __root.aeron_map_readonly_file;
     pub const aeron_unmap = __root.aeron_unmap;
     pub const file = __root.aeron_map_new_file;
     pub const unmap = __root.aeron_unmap;
 };
 pub const aeron_mapped_file_t = struct_aeron_mapped_file_stct;
-const struct_unnamed_2 = extern struct {
-    tail: u64 = 0,
-    head_cache: u64 = 0,
-    shared_head_cache: u64 = 0,
-    padding: [40]i8 = @import("std").mem.zeroes([40]i8),
+pub const struct_aeron_rb_descriptor_stct = extern struct {
+    begin_pad: [128]u8 = @import("std").mem.zeroes([128]u8),
+    tail_position: i64 = 0,
+    tail_pad: [120]u8 = @import("std").mem.zeroes([120]u8),
+    head_cache_position: i64 = 0,
+    head_cache_pad: [120]u8 = @import("std").mem.zeroes([120]u8),
+    head_position: i64 = 0,
+    head_pad: [120]u8 = @import("std").mem.zeroes([120]u8),
+    correlation_counter: i64 = 0,
+    correlation_counter_pad: [120]u8 = @import("std").mem.zeroes([120]u8),
+    consumer_heartbeat: i64 = 0,
+    consumer_heartbeat_pad: [120]u8 = @import("std").mem.zeroes([120]u8),
 };
-const struct_unnamed_3 = extern struct {
-    head: u64 = 0,
-    padding: [56]i8 = @import("std").mem.zeroes([56]i8),
-};
-pub const struct_aeron_mpsc_concurrent_array_queue_stct = extern struct {
-    padding: [56]i8 = @import("std").mem.zeroes([56]i8),
-    producer: struct_unnamed_2 = @import("std").mem.zeroes(struct_unnamed_2),
-    consumer: struct_unnamed_3 = @import("std").mem.zeroes(struct_unnamed_3),
+pub const aeron_rb_descriptor_t = struct_aeron_rb_descriptor_stct;
+pub const struct_aeron_mpsc_rb_stct = extern struct {
+    buffer: [*c]u8 = null,
+    descriptor: [*c]aeron_rb_descriptor_t = null,
     capacity: usize = 0,
-    mask: usize = 0,
-    buffer: [*c]?*volatile anyopaque = null,
-    pub const aeron_mpsc_concurrent_array_queue_init = __root.aeron_mpsc_concurrent_array_queue_init;
-    pub const aeron_mpsc_concurrent_array_queue_close = __root.aeron_mpsc_concurrent_array_queue_close;
-    pub const init = __root.aeron_mpsc_concurrent_array_queue_init;
+    max_message_length: usize = 0,
+    pub const aeron_mpsc_rb_init = __root.aeron_mpsc_rb_init;
+    pub const aeron_mpsc_rb_write = __root.aeron_mpsc_rb_write;
+    pub const aeron_mpsc_rb_try_claim = __root.aeron_mpsc_rb_try_claim;
+    pub const aeron_mpsc_rb_commit = __root.aeron_mpsc_rb_commit;
+    pub const aeron_mpsc_rb_abort = __root.aeron_mpsc_rb_abort;
+    pub const aeron_mpsc_rb_read = __root.aeron_mpsc_rb_read;
+    pub const aeron_mpsc_rb_controlled_read = __root.aeron_mpsc_rb_controlled_read;
+    pub const aeron_mpsc_rb_next_correlation_id = __root.aeron_mpsc_rb_next_correlation_id;
+    pub const aeron_mpsc_rb_consumer_heartbeat_time = __root.aeron_mpsc_rb_consumer_heartbeat_time;
+    pub const aeron_mpsc_rb_consumer_heartbeat_time_value = __root.aeron_mpsc_rb_consumer_heartbeat_time_value;
+    pub const aeron_mpsc_rb_unblock = __root.aeron_mpsc_rb_unblock;
+    pub const aeron_mpsc_rb_size = __root.aeron_mpsc_rb_size;
+    pub const init = __root.aeron_mpsc_rb_init;
+    pub const claim = __root.aeron_mpsc_rb_try_claim;
+    pub const commit = __root.aeron_mpsc_rb_commit;
+    pub const id = __root.aeron_mpsc_rb_next_correlation_id;
+    pub const value = __root.aeron_mpsc_rb_consumer_heartbeat_time_value;
+    pub const unblock = __root.aeron_mpsc_rb_unblock;
+    pub const size = __root.aeron_mpsc_rb_size;
 };
-pub const aeron_mpsc_concurrent_array_queue_t = struct_aeron_mpsc_concurrent_array_queue_stct;
+pub const aeron_mpsc_rb_t = struct_aeron_mpsc_rb_stct;
 pub const struct_aeron_context_stct = extern struct {
     aeron_dir: [4096]u8 = @import("std").mem.zeroes([4096]u8),
-    client_name: [*c]const u8 = null,
+    client_name: [101]u8 = @import("std").mem.zeroes([101]u8),
     error_handler: aeron_error_handler_t = null,
     error_handler_clientd: ?*anyopaque = null,
     on_new_publication: aeron_on_new_publication_t = null,
@@ -751,6 +763,8 @@ pub const struct_aeron_context_stct = extern struct {
     on_close_client_clientd: ?*anyopaque = null,
     idle_strategy_func: aeron_idle_strategy_func_t = null,
     idle_strategy_state: ?*anyopaque = null,
+    idle_strategy_init_args: [*c]u8 = null,
+    idle_strategy_name: [*c]const u8 = null,
     driver_timeout_ms: u64 = 0,
     keepalive_interval_ns: u64 = 0,
     resource_linger_duration_ns: u64 = 0,
@@ -760,7 +774,8 @@ pub const struct_aeron_context_stct = extern struct {
     nano_clock: aeron_clock_func_t = null,
     epoch_clock: aeron_clock_func_t = null,
     cnc_map: aeron_mapped_file_t = @import("std").mem.zeroes(aeron_mapped_file_t),
-    command_queue: aeron_mpsc_concurrent_array_queue_t = @import("std").mem.zeroes(aeron_mpsc_concurrent_array_queue_t),
+    command_buffer: [*c]u8 = null,
+    command_rb: aeron_mpsc_rb_t = @import("std").mem.zeroes(aeron_mpsc_rb_t),
     pub const aeron_context_set_dir = __root.aeron_context_set_dir;
     pub const aeron_context_get_dir = __root.aeron_context_get_dir;
     pub const aeron_context_set_driver_timeout_ms = __root.aeron_context_set_driver_timeout_ms;
@@ -769,8 +784,12 @@ pub const struct_aeron_context_stct = extern struct {
     pub const aeron_context_get_keepalive_interval_ns = __root.aeron_context_get_keepalive_interval_ns;
     pub const aeron_context_set_resource_linger_duration_ns = __root.aeron_context_set_resource_linger_duration_ns;
     pub const aeron_context_get_resource_linger_duration_ns = __root.aeron_context_get_resource_linger_duration_ns;
-    pub const aeron_context_get_idle_sleep_duration_ns = __root.aeron_context_get_idle_sleep_duration_ns;
     pub const aeron_context_set_idle_sleep_duration_ns = __root.aeron_context_set_idle_sleep_duration_ns;
+    pub const aeron_context_get_idle_sleep_duration_ns = __root.aeron_context_get_idle_sleep_duration_ns;
+    pub const aeron_context_set_idle_strategy_init_args = __root.aeron_context_set_idle_strategy_init_args;
+    pub const aeron_context_get_idle_strategy_init_args = __root.aeron_context_get_idle_strategy_init_args;
+    pub const aeron_context_set_idle_strategy = __root.aeron_context_set_idle_strategy;
+    pub const aeron_context_get_idle_strategy = __root.aeron_context_get_idle_strategy;
     pub const aeron_context_set_pre_touch_mapped_memory = __root.aeron_context_set_pre_touch_mapped_memory;
     pub const aeron_context_get_pre_touch_mapped_memory = __root.aeron_context_get_pre_touch_mapped_memory;
     pub const aeron_context_set_client_name = __root.aeron_context_set_client_name;
@@ -808,6 +827,8 @@ pub const struct_aeron_context_stct = extern struct {
     pub const dir = __root.aeron_context_set_dir;
     pub const ms = __root.aeron_context_set_driver_timeout_ms;
     pub const ns = __root.aeron_context_set_keepalive_interval_ns;
+    pub const args = __root.aeron_context_set_idle_strategy_init_args;
+    pub const strategy = __root.aeron_context_set_idle_strategy;
     pub const memory = __root.aeron_context_set_pre_touch_mapped_memory;
     pub const name = __root.aeron_context_set_client_name;
     pub const handler = __root.aeron_context_set_error_handler;
@@ -831,7 +852,11 @@ pub const struct_aeron_stct = opaque {
     pub const aeron_context = __root.aeron_context;
     pub const aeron_client_id = __root.aeron_client_id;
     pub const aeron_next_correlation_id = __root.aeron_next_correlation_id;
+    pub const aeron_async_add_publication_cancel = __root.aeron_async_add_publication_cancel;
+    pub const aeron_async_add_exclusive_publication_cancel = __root.aeron_async_add_exclusive_publication_cancel;
+    pub const aeron_async_add_subscription_cancel = __root.aeron_async_add_subscription_cancel;
     pub const aeron_counters_reader = __root.aeron_counters_reader;
+    pub const aeron_async_add_counter_cancel = __root.aeron_async_add_counter_cancel;
     pub const aeron_add_available_counter_handler = __root.aeron_add_available_counter_handler;
     pub const aeron_remove_available_counter_handler = __root.aeron_remove_available_counter_handler;
     pub const aeron_add_unavailable_counter_handler = __root.aeron_add_unavailable_counter_handler;
@@ -845,6 +870,7 @@ pub const struct_aeron_stct = opaque {
     pub const counters = __root.aeron_print_counters;
     pub const context = __root.aeron_context;
     pub const id = __root.aeron_client_id;
+    pub const cancel = __root.aeron_async_add_publication_cancel;
     pub const reader = __root.aeron_counters_reader;
     pub const handler = __root.aeron_add_available_counter_handler;
 };
@@ -960,10 +986,25 @@ pub const struct_aeron_counter_stct = opaque {
 pub const aeron_counter_t = struct_aeron_counter_stct;
 pub const struct_aeron_log_buffer_stct = opaque {};
 pub const aeron_log_buffer_t = struct_aeron_log_buffer_stct;
+pub const struct_aeron_client_registering_resource_stct = opaque {
+    pub const aeron_publication_async_destination_poll = __root.aeron_publication_async_destination_poll;
+    pub const aeron_exclusive_publication_async_destination_poll = __root.aeron_exclusive_publication_async_destination_poll;
+    pub const aeron_subscription_async_destination_poll = __root.aeron_subscription_async_destination_poll;
+    pub const aeron_async_add_counter_get_registration_id = __root.aeron_async_add_counter_get_registration_id;
+    pub const aeron_async_add_publication_get_registration_id = __root.aeron_async_add_publication_get_registration_id;
+    pub const aeron_async_add_exclusive_publication_get_registration_id = __root.aeron_async_add_exclusive_publication_get_registration_id;
+    pub const aeron_async_add_subscription_get_registration_id = __root.aeron_async_add_subscription_get_registration_id;
+    pub const aeron_async_destination_get_registration_id = __root.aeron_async_destination_get_registration_id;
+    pub const poll = __root.aeron_publication_async_destination_poll;
+    pub const id = __root.aeron_async_add_counter_get_registration_id;
+};
+pub const aeron_async_add_publication_t = struct_aeron_client_registering_resource_stct;
 pub const aeron_async_add_exclusive_publication_t = struct_aeron_client_registering_resource_stct;
+pub const aeron_async_add_subscription_t = struct_aeron_client_registering_resource_stct;
 pub const aeron_async_add_counter_t = struct_aeron_client_registering_resource_stct;
 pub const aeron_async_destination_t = struct_aeron_client_registering_resource_stct;
 pub const aeron_async_destination_by_id_t = struct_aeron_client_registering_resource_stct;
+pub const aeron_async_get_next_available_session_id_t = struct_aeron_client_registering_resource_stct;
 pub const struct_aeron_image_fragment_assembler_stct = opaque {
     pub const aeron_image_fragment_assembler_delete = __root.aeron_image_fragment_assembler_delete;
     pub const delete = __root.aeron_image_fragment_assembler_delete;
@@ -976,14 +1017,22 @@ pub const struct_aeron_image_controlled_fragment_assembler_stct = opaque {
 pub const aeron_image_controlled_fragment_assembler_t = struct_aeron_image_controlled_fragment_assembler_stct;
 pub const struct_aeron_fragment_assembler_stct = opaque {
     pub const aeron_fragment_assembler_delete = __root.aeron_fragment_assembler_delete;
+    pub const aeron_fragment_assembler_delete_session_buffer = __root.aeron_fragment_assembler_delete_session_buffer;
     pub const delete = __root.aeron_fragment_assembler_delete;
+    pub const buffer = __root.aeron_fragment_assembler_delete_session_buffer;
 };
 pub const aeron_fragment_assembler_t = struct_aeron_fragment_assembler_stct;
 pub const struct_aeron_controlled_fragment_assembler_stct = opaque {
     pub const aeron_controlled_fragment_assembler_delete = __root.aeron_controlled_fragment_assembler_delete;
+    pub const aeron_controlled_fragment_assembler_delete_session_buffer = __root.aeron_controlled_fragment_assembler_delete_session_buffer;
     pub const delete = __root.aeron_controlled_fragment_assembler_delete;
+    pub const buffer = __root.aeron_controlled_fragment_assembler_delete_session_buffer;
 };
 pub const aeron_controlled_fragment_assembler_t = struct_aeron_controlled_fragment_assembler_stct;
+pub extern fn aeron_fprintf(src_: [*c]const u8, line_: u64, stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
+pub const aeron_fprintf_handler_t = ?*const fn ([*c]const u8, u64, ?*anyopaque, [*c]const u8, [*c]struct___va_list_tag_2) callconv(.c) c_int;
+pub extern fn aeron_set_fprintf_handler(@"fn": aeron_fprintf_handler_t) aeron_fprintf_handler_t;
+pub extern fn aeron_get_fprintf_handler() aeron_fprintf_handler_t;
 pub extern fn aeron_context_set_dir(context: [*c]aeron_context_t, value: [*c]const u8) c_int;
 pub extern fn aeron_context_get_dir(context: [*c]aeron_context_t) [*c]const u8;
 pub extern fn aeron_context_set_driver_timeout_ms(context: [*c]aeron_context_t, value: u64) c_int;
@@ -992,8 +1041,12 @@ pub extern fn aeron_context_set_keepalive_interval_ns(context: [*c]aeron_context
 pub extern fn aeron_context_get_keepalive_interval_ns(context: [*c]aeron_context_t) u64;
 pub extern fn aeron_context_set_resource_linger_duration_ns(context: [*c]aeron_context_t, value: u64) c_int;
 pub extern fn aeron_context_get_resource_linger_duration_ns(context: [*c]aeron_context_t) u64;
-pub extern fn aeron_context_get_idle_sleep_duration_ns(context: [*c]aeron_context_t) u64;
 pub extern fn aeron_context_set_idle_sleep_duration_ns(context: [*c]aeron_context_t, value: u64) c_int;
+pub extern fn aeron_context_get_idle_sleep_duration_ns(context: [*c]aeron_context_t) u64;
+pub extern fn aeron_context_set_idle_strategy_init_args(context: [*c]aeron_context_t, value: [*c]const u8) c_int;
+pub extern fn aeron_context_get_idle_strategy_init_args(context: [*c]aeron_context_t) [*c]const u8;
+pub extern fn aeron_context_set_idle_strategy(context: [*c]aeron_context_t, value: [*c]const u8) c_int;
+pub extern fn aeron_context_get_idle_strategy(context: [*c]aeron_context_t) [*c]const u8;
 pub extern fn aeron_context_set_pre_touch_mapped_memory(context: [*c]aeron_context_t, value: bool) c_int;
 pub extern fn aeron_context_get_pre_touch_mapped_memory(context: [*c]aeron_context_t) bool;
 pub extern fn aeron_context_set_client_name(context: [*c]aeron_context_t, value: [*c]const u8) c_int;
@@ -1042,15 +1095,25 @@ pub extern fn aeron_print_counters(client: ?*aeron_t, stream_out: ?*const fn ([*
 pub extern fn aeron_context(client: ?*aeron_t) [*c]aeron_context_t;
 pub extern fn aeron_client_id(client: ?*aeron_t) i64;
 pub extern fn aeron_next_correlation_id(client: ?*aeron_t) i64;
+pub extern fn aeron_async_next_session_id(async: [*c]?*aeron_async_get_next_available_session_id_t, client: ?*aeron_t, stream_id: i32) c_int;
+pub extern fn aeron_async_next_session_id_poll(next_session_id: [*c]i32, async: ?*aeron_async_get_next_available_session_id_t) c_int;
 pub extern fn aeron_async_add_publication(async: [*c]?*aeron_async_add_publication_t, client: ?*aeron_t, uri: [*c]const u8, stream_id: i32) c_int;
 pub extern fn aeron_async_add_publication_poll(publication: [*c]?*aeron_publication_t, async: ?*aeron_async_add_publication_t) c_int;
+pub extern fn aeron_async_add_publication_cancel(client: ?*aeron_t, async: ?*aeron_async_add_publication_t) c_int;
+pub extern fn aeron_async_remove_publication(registration_id: i64, client: ?*aeron_t, on_complete: aeron_notification_t, on_complete_clientd: ?*anyopaque) c_int;
 pub extern fn aeron_async_add_exclusive_publication(async: [*c]?*aeron_async_add_exclusive_publication_t, client: ?*aeron_t, uri: [*c]const u8, stream_id: i32) c_int;
 pub extern fn aeron_async_add_exclusive_publication_poll(publication: [*c]?*aeron_exclusive_publication_t, async: ?*aeron_async_add_exclusive_publication_t) c_int;
+pub extern fn aeron_async_add_exclusive_publication_cancel(client: ?*aeron_t, async: ?*aeron_async_add_exclusive_publication_t) c_int;
+pub extern fn aeron_async_remove_exclusive_publication(registration_id: i64, client: ?*aeron_t, on_complete: aeron_notification_t, on_complete_clientd: ?*anyopaque) c_int;
 pub extern fn aeron_async_add_subscription(async: [*c]?*aeron_async_add_subscription_t, client: ?*aeron_t, uri: [*c]const u8, stream_id: i32, on_available_image_handler: aeron_on_available_image_t, on_available_image_clientd: ?*anyopaque, on_unavailable_image_handler: aeron_on_unavailable_image_t, on_unavailable_image_clientd: ?*anyopaque) c_int;
 pub extern fn aeron_async_add_subscription_poll(subscription: [*c]?*aeron_subscription_t, async: ?*aeron_async_add_subscription_t) c_int;
+pub extern fn aeron_async_add_subscription_cancel(client: ?*aeron_t, async: ?*aeron_async_add_subscription_t) c_int;
+pub extern fn aeron_async_remove_subscription(registration_id: i64, client: ?*aeron_t, on_complete: aeron_notification_t, on_complete_clientd: ?*anyopaque) c_int;
 pub extern fn aeron_counters_reader(client: ?*aeron_t) ?*aeron_counters_reader_t;
 pub extern fn aeron_async_add_counter(async: [*c]?*aeron_async_add_counter_t, client: ?*aeron_t, type_id: i32, key_buffer: [*c]const u8, key_buffer_length: usize, label_buffer: [*c]const u8, label_buffer_length: usize) c_int;
 pub extern fn aeron_async_add_counter_poll(counter: [*c]?*aeron_counter_t, async: ?*aeron_async_add_counter_t) c_int;
+pub extern fn aeron_async_add_counter_cancel(client: ?*aeron_t, async: ?*aeron_async_add_counter_t) c_int;
+pub extern fn aeron_async_remove_counter(registration_id: i64, client: ?*aeron_t, on_complete: aeron_notification_t, on_complete_clientd: ?*anyopaque) c_int;
 pub extern fn aeron_async_add_static_counter(async: [*c]?*aeron_async_add_counter_t, client: ?*aeron_t, type_id: i32, key_buffer: [*c]const u8, key_buffer_length: usize, label_buffer: [*c]const u8, label_buffer_length: usize, registration_id: i64) c_int;
 pub const struct_aeron_on_available_counter_pair_stct = extern struct {
     handler: aeron_on_available_counter_t = null,
@@ -1206,6 +1269,7 @@ pub extern fn aeron_subscription_image_at_index(subscription: ?*aeron_subscripti
 pub extern fn aeron_subscription_for_each_image(subscription: ?*aeron_subscription_t, handler: ?*const fn (image: ?*aeron_image_t, clientd: ?*anyopaque) callconv(.c) void, clientd: ?*anyopaque) void;
 pub extern fn aeron_subscription_image_retain(subscription: ?*aeron_subscription_t, image: ?*aeron_image_t) c_int;
 pub extern fn aeron_subscription_image_release(subscription: ?*aeron_subscription_t, image: ?*aeron_image_t) c_int;
+pub extern fn aeron_image_release(image: ?*aeron_image_t) c_int;
 pub extern fn aeron_subscription_is_closed(subscription: ?*aeron_subscription_t) bool;
 pub extern fn aeron_subscription_channel_status(subscription: ?*aeron_subscription_t) i64;
 pub extern fn aeron_subscription_async_add_destination(async: [*c]?*aeron_async_destination_t, client: ?*aeron_t, subscription: ?*aeron_subscription_t, uri: [*c]const u8) c_int;
@@ -1213,7 +1277,7 @@ pub extern fn aeron_subscription_async_remove_destination(async: [*c]?*aeron_asy
 pub extern fn aeron_subscription_async_destination_poll(async: ?*aeron_async_destination_t) c_int;
 pub extern fn aeron_subscription_close(subscription: ?*aeron_subscription_t, on_close_complete: aeron_notification_t, on_close_complete_clientd: ?*anyopaque) c_int;
 pub extern fn aeron_subscription_local_sockaddrs(subscription: ?*aeron_subscription_t, address_vec: [*c]aeron_iovec_t, address_vec_len: usize) c_int;
-pub extern fn aeron_subscription_resolved_endpoint(subscription: ?*aeron_subscription_t, address: [*c]const u8, address_len: usize) c_int;
+pub extern fn aeron_subscription_resolved_endpoint(subscription: ?*aeron_subscription_t, address: [*c]u8, address_len: usize) c_int;
 pub extern fn aeron_subscription_try_resolve_channel_endpoint_port(subscription: ?*aeron_subscription_t, uri: [*c]u8, uri_len: usize) c_int;
 pub const struct_aeron_image_constants_stct = extern struct {
     subscription: ?*aeron_subscription_t = null,
@@ -1230,7 +1294,6 @@ pub const struct_aeron_image_constants_stct = extern struct {
 pub const aeron_image_constants_t = struct_aeron_image_constants_stct;
 pub extern fn aeron_image_constants(image: ?*aeron_image_t, constants: [*c]aeron_image_constants_t) c_int;
 pub extern fn aeron_image_position(image: ?*aeron_image_t) i64;
-pub extern fn aeron_image_set_position(image: ?*aeron_image_t, position: i64) c_int;
 pub extern fn aeron_image_is_end_of_stream(image: ?*aeron_image_t) bool;
 pub extern fn aeron_image_end_of_stream_position(image: ?*aeron_image_t) i64;
 pub extern fn aeron_image_active_transport_count(image: ?*aeron_image_t) c_int;
@@ -1239,7 +1302,6 @@ pub extern fn aeron_image_poll(image: ?*aeron_image_t, handler: aeron_fragment_h
 pub extern fn aeron_image_controlled_poll(image: ?*aeron_image_t, handler: aeron_controlled_fragment_handler_t, clientd: ?*anyopaque, fragment_limit: usize) c_int;
 pub extern fn aeron_image_bounded_poll(image: ?*aeron_image_t, handler: aeron_fragment_handler_t, clientd: ?*anyopaque, limit_position: i64, fragment_limit: usize) c_int;
 pub extern fn aeron_image_bounded_controlled_poll(image: ?*aeron_image_t, handler: aeron_controlled_fragment_handler_t, clientd: ?*anyopaque, limit_position: i64, fragment_limit: usize) c_int;
-pub extern fn aeron_image_controlled_peek(image: ?*aeron_image_t, initial_position: i64, handler: aeron_controlled_fragment_handler_t, clientd: ?*anyopaque, limit_position: i64) i64;
 pub extern fn aeron_image_block_poll(image: ?*aeron_image_t, handler: aeron_block_handler_t, clientd: ?*anyopaque, block_length_limit: usize) c_int;
 pub extern fn aeron_image_is_closed(image: ?*aeron_image_t) bool;
 pub extern fn aeron_image_reject(image: ?*aeron_image_t, reason: [*c]const u8) c_int;
@@ -1252,11 +1314,14 @@ pub extern fn aeron_image_controlled_fragment_assembler_handler(clientd: ?*anyop
 pub extern fn aeron_fragment_assembler_create(assembler: [*c]?*aeron_fragment_assembler_t, delegate: aeron_fragment_handler_t, delegate_clientd: ?*anyopaque) c_int;
 pub extern fn aeron_fragment_assembler_delete(assembler: ?*aeron_fragment_assembler_t) c_int;
 pub extern fn aeron_fragment_assembler_handler(clientd: ?*anyopaque, buffer: [*c]const u8, length: usize, header: ?*aeron_header_t) void;
+pub extern fn aeron_fragment_assembler_delete_session_buffer(assembler: ?*aeron_fragment_assembler_t, session_id: i32) bool;
 pub extern fn aeron_controlled_fragment_assembler_create(assembler: [*c]?*aeron_controlled_fragment_assembler_t, delegate: aeron_controlled_fragment_handler_t, delegate_clientd: ?*anyopaque) c_int;
 pub extern fn aeron_controlled_fragment_assembler_delete(assembler: ?*aeron_controlled_fragment_assembler_t) c_int;
 pub extern fn aeron_controlled_fragment_assembler_handler(clientd: ?*anyopaque, buffer: [*c]const u8, length: usize, header: ?*aeron_header_t) aeron_controlled_fragment_handler_action_t;
+pub extern fn aeron_controlled_fragment_assembler_delete_session_buffer(assembler: ?*aeron_controlled_fragment_assembler_t, session_id: i32) bool;
 pub extern fn aeron_counter_addr(counter: ?*aeron_counter_t) [*c]i64;
 pub const struct_aeron_counter_constants_stct = extern struct {
+    correlation_id: i64 = 0,
     registration_id: i64 = 0,
     counter_id: i32 = 0,
 };
@@ -1283,7 +1348,6 @@ pub extern fn aeron_errmsg() [*c]const u8;
 pub extern fn aeron_default_path(path: [*c]u8, path_length: usize) c_int;
 pub extern fn aeron_async_add_counter_get_registration_id(add_counter: ?*aeron_async_add_counter_t) i64;
 pub extern fn aeron_async_add_publication_get_registration_id(add_publication: ?*aeron_async_add_publication_t) i64;
-pub extern fn aeron_async_add_exclusive_exclusive_publication_get_registration_id(add_exclusive_publication: ?*aeron_async_add_exclusive_publication_t) i64;
 pub extern fn aeron_async_add_exclusive_publication_get_registration_id(add_exclusive_publication: ?*aeron_async_add_exclusive_publication_t) i64;
 pub extern fn aeron_async_add_subscription_get_registration_id(add_subscription: ?*aeron_async_add_subscription_t) i64;
 pub extern fn aeron_async_destination_get_registration_id(async_destination: ?*aeron_async_destination_t) i64;
@@ -1325,10 +1389,12 @@ pub extern fn aeron_cnc_counters_reader(aeron_cnc: ?*aeron_cnc_t) ?*aeron_counte
 pub const aeron_loss_reporter_read_entry_func_t = ?*const fn (clientd: ?*anyopaque, observation_count: i64, total_bytes_lost: i64, first_observation_timestamp: i64, last_observation_timestamp: i64, session_id: i32, stream_id: i32, channel: [*c]const u8, channel_length: i32, source: [*c]const u8, source_length: i32) callconv(.c) void;
 pub extern fn aeron_cnc_loss_reporter_read(aeron_cnc: ?*aeron_cnc_t, entry_func: aeron_loss_reporter_read_entry_func_t, clientd: ?*anyopaque) c_int;
 pub extern fn aeron_cnc_close(aeron_cnc: ?*aeron_cnc_t) void;
-pub extern fn aeron_thread_set_name(role_name: [*c]const u8) void;
+pub extern fn aeron_thread_set_name(name: [*c]const u8) c_int;
+pub extern fn aeron_thread_get_name(name_buf: [*c]u8, name_buf_size: usize) c_int;
 pub extern fn aeron_nano_sleep(nanoseconds: u64) void;
 pub extern fn aeron_micro_sleep(microseconds: c_uint) void;
-pub extern fn aeron_thread_set_affinity(role_name: [*c]const u8, cpu_affinity_no: u8) c_int;
+pub extern fn aeron_thread_set_affinity(name: [*c]const u8, cpu_affinity_no: u8) c_int;
+pub extern fn aeron_thread_get_affinity(cpu_affinity: [*c]u8) c_int;
 pub const struct_sched_param = extern struct {
     sched_priority: c_int = 0,
 };
@@ -1373,9 +1439,9 @@ pub const struct_itimerspec = extern struct {
     it_value: struct_timespec = @import("std").mem.zeroes(struct_timespec),
 };
 pub const struct_sigevent = opaque {};
-pub const struct___locale_data_4 = opaque {};
+pub const struct___locale_data_3 = opaque {};
 pub const struct___locale_struct = extern struct {
-    __locales: [13]?*struct___locale_data_4 = @import("std").mem.zeroes([13]?*struct___locale_data_4),
+    __locales: [13]?*struct___locale_data_3 = @import("std").mem.zeroes([13]?*struct___locale_data_3),
     __ctype_b: [*c]const c_ushort = null,
     __ctype_tolower: [*c]const c_int = null,
     __ctype_toupper: [*c]const c_int = null,
@@ -1429,7 +1495,7 @@ pub const struct___jmp_buf_tag = extern struct {
 };
 pub const PTHREAD_CREATE_JOINABLE: c_int = 0;
 pub const PTHREAD_CREATE_DETACHED: c_int = 1;
-const enum_unnamed_5 = c_uint;
+const enum_unnamed_4 = c_uint;
 pub const PTHREAD_MUTEX_TIMED_NP: c_int = 0;
 pub const PTHREAD_MUTEX_RECURSIVE_NP: c_int = 1;
 pub const PTHREAD_MUTEX_ERRORCHECK_NP: c_int = 2;
@@ -1438,30 +1504,30 @@ pub const PTHREAD_MUTEX_NORMAL: c_int = 0;
 pub const PTHREAD_MUTEX_RECURSIVE: c_int = 1;
 pub const PTHREAD_MUTEX_ERRORCHECK: c_int = 2;
 pub const PTHREAD_MUTEX_DEFAULT: c_int = 0;
-const enum_unnamed_6 = c_uint;
+const enum_unnamed_5 = c_uint;
 pub const PTHREAD_MUTEX_STALLED: c_int = 0;
 pub const PTHREAD_MUTEX_STALLED_NP: c_int = 0;
 pub const PTHREAD_MUTEX_ROBUST: c_int = 1;
 pub const PTHREAD_MUTEX_ROBUST_NP: c_int = 1;
-const enum_unnamed_7 = c_uint;
+const enum_unnamed_6 = c_uint;
 pub const PTHREAD_PRIO_NONE: c_int = 0;
 pub const PTHREAD_PRIO_INHERIT: c_int = 1;
 pub const PTHREAD_PRIO_PROTECT: c_int = 2;
-const enum_unnamed_8 = c_uint;
+const enum_unnamed_7 = c_uint;
 pub const PTHREAD_RWLOCK_PREFER_READER_NP: c_int = 0;
 pub const PTHREAD_RWLOCK_PREFER_WRITER_NP: c_int = 1;
 pub const PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP: c_int = 2;
 pub const PTHREAD_RWLOCK_DEFAULT_NP: c_int = 0;
-const enum_unnamed_9 = c_uint;
+const enum_unnamed_8 = c_uint;
 pub const PTHREAD_INHERIT_SCHED: c_int = 0;
 pub const PTHREAD_EXPLICIT_SCHED: c_int = 1;
-const enum_unnamed_10 = c_uint;
+const enum_unnamed_9 = c_uint;
 pub const PTHREAD_SCOPE_SYSTEM: c_int = 0;
 pub const PTHREAD_SCOPE_PROCESS: c_int = 1;
-const enum_unnamed_11 = c_uint;
+const enum_unnamed_10 = c_uint;
 pub const PTHREAD_PROCESS_PRIVATE: c_int = 0;
 pub const PTHREAD_PROCESS_SHARED: c_int = 1;
-const enum_unnamed_12 = c_uint;
+const enum_unnamed_11 = c_uint;
 pub const struct__pthread_cleanup_buffer = extern struct {
     __routine: ?*const fn (?*anyopaque) callconv(.c) void = null,
     __arg: ?*anyopaque = null,
@@ -1470,10 +1536,10 @@ pub const struct__pthread_cleanup_buffer = extern struct {
 };
 pub const PTHREAD_CANCEL_ENABLE: c_int = 0;
 pub const PTHREAD_CANCEL_DISABLE: c_int = 1;
-const enum_unnamed_13 = c_uint;
+const enum_unnamed_12 = c_uint;
 pub const PTHREAD_CANCEL_DEFERRED: c_int = 0;
 pub const PTHREAD_CANCEL_ASYNCHRONOUS: c_int = 1;
-const enum_unnamed_14 = c_uint;
+const enum_unnamed_13 = c_uint;
 pub extern fn pthread_create(noalias __newthread: [*c]pthread_t, noalias __attr: [*c]const pthread_attr_t, __start_routine: ?*const fn (?*anyopaque) callconv(.c) ?*anyopaque, noalias __arg: ?*anyopaque) c_int;
 pub extern fn pthread_exit(__retval: ?*anyopaque) noreturn;
 pub extern fn pthread_join(__th: pthread_t, __thread_return: [*c]?*anyopaque) c_int;
@@ -1528,7 +1594,7 @@ pub const struct___pthread_cleanup_frame = extern struct {
     __cancel_type: c_int = 0,
 };
 pub extern fn __pthread_register_cancel(__buf: [*c]__pthread_unwind_buf_t) void;
-pub extern fn __pthread_unregister_cancel(__buf: [*c]__pthread_unwind_buf_t) void; // /usr/include/pthread.h:750:13: warning: TODO weak linkage ignored
+pub extern fn __pthread_unregister_cancel(__buf: [*c]__pthread_unwind_buf_t) void; // /usr/lib/zig/libc/include/generic-glibc/pthread.h:750:13: warning: TODO weak linkage ignored
 pub extern fn __pthread_unwind_next(__buf: [*c]__pthread_unwind_buf_t) noreturn;
 pub extern fn __sigsetjmp(__env: [*c]struct___jmp_buf_tag, __savemask: c_int) c_int;
 pub extern fn pthread_mutex_init(__mutex: [*c]pthread_mutex_t, __mutexattr: [*c]const pthread_mutexattr_t) c_int;
@@ -1600,17 +1666,21 @@ pub extern fn pthread_atfork(__prepare: ?*const fn () callconv(.c) void, __paren
 pub const aeron_mutex_t = pthread_mutex_t;
 pub const aeron_thread_t = pthread_t;
 pub const aeron_thread_attr_t = pthread_attr_t;
+pub extern fn aeron_mutex_init(mutex: [*c]aeron_mutex_t) c_int;
+pub extern fn aeron_mutex_destroy(mutex: [*c]aeron_mutex_t) c_int;
+pub extern fn aeron_mutex_lock(mutex: [*c]aeron_mutex_t) c_int;
+pub extern fn aeron_mutex_unlock(mutex: [*c]aeron_mutex_t) c_int;
 pub const aeron_cond_t = pthread_cond_t;
-pub extern fn proc_yield() void; // aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:62:5: warning: TODO asm stmt
-// aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:59:13: warning: unable to translate function, demoted to extern
-pub extern fn aeron_cas_int64(arg_dst: [*c]volatile i64, arg_expected: i64, arg_desired: i64) callconv(.c) bool; // aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:73:5: warning: TODO asm stmt
-// aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:70:13: warning: unable to translate function, demoted to extern
-pub extern fn aeron_cas_uint64(arg_dst: [*c]volatile u64, arg_expected: u64, arg_desired: u64) callconv(.c) bool; // aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:84:5: warning: TODO asm stmt
-// aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:81:13: warning: unable to translate function, demoted to extern
-pub extern fn aeron_cas_int32(arg_dst: [*c]volatile i32, arg_expected: i32, arg_desired: i32) callconv(.c) bool; // aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:95:5: warning: TODO asm stmt
-// aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:92:13: warning: unable to translate function, demoted to extern
-pub extern fn aeron_acquire() callconv(.c) void; // aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:102:5: warning: TODO asm stmt
-// aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:98:13: warning: unable to translate function, demoted to extern
+pub extern fn proc_yield() void; // include/concurrent/aeron_atomic64_gcc_x86_64.h:72:5: warning: TODO asm stmt
+// include/concurrent/aeron_atomic64_gcc_x86_64.h:69:13: warning: unable to translate function, demoted to extern
+pub extern fn aeron_cas_int64(arg_dst: [*c]volatile i64, arg_expected: i64, arg_desired: i64) callconv(.c) bool; // include/concurrent/aeron_atomic64_gcc_x86_64.h:85:5: warning: TODO asm stmt
+// include/concurrent/aeron_atomic64_gcc_x86_64.h:82:13: warning: unable to translate function, demoted to extern
+pub extern fn aeron_cas_uint64(arg_dst: [*c]volatile u64, arg_expected: u64, arg_desired: u64) callconv(.c) bool; // include/concurrent/aeron_atomic64_gcc_x86_64.h:98:5: warning: TODO asm stmt
+// include/concurrent/aeron_atomic64_gcc_x86_64.h:95:13: warning: unable to translate function, demoted to extern
+pub extern fn aeron_cas_int32(arg_dst: [*c]volatile i32, arg_expected: i32, arg_desired: i32) callconv(.c) bool; // include/concurrent/aeron_atomic64_gcc_x86_64.h:110:5: warning: TODO asm stmt
+// include/concurrent/aeron_atomic64_gcc_x86_64.h:108:13: warning: unable to translate function, demoted to extern
+pub extern fn aeron_acquire() callconv(.c) void; // include/concurrent/aeron_atomic64_gcc_x86_64.h:115:5: warning: TODO asm stmt
+// include/concurrent/aeron_atomic64_gcc_x86_64.h:113:13: warning: unable to translate function, demoted to extern
 pub extern fn aeron_release() callconv(.c) void;
 pub const aeron_idle_strategy_init_func_t = ?*const fn (state: [*c]?*anyopaque, env_var: [*c]const u8, init_args: [*c]const u8) callconv(.c) c_int;
 pub extern fn aeron_semantic_version_compose(major: u8, minor: u8, patch: u8) i32;
@@ -1665,8 +1735,8 @@ pub fn aeron_agent_do_work(arg_runner: [*c]aeron_agent_runner_t) callconv(.c) c_
     var runner = arg_runner;
     _ = &runner;
     return runner.*.do_work.?(runner.*.agent_state);
-} // aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:27:25: warning: TODO asm stmt
-// aeron-1.48.6/aeron-client/src/main/c/aeron_agent.h:105:13: warning: unable to translate function, demoted to extern
+} // include/concurrent/aeron_atomic64_gcc_x86_64.h:30:473: warning: TODO asm stmt
+// include/aeron_agent.h:105:13: warning: unable to translate function, demoted to extern
 pub extern fn aeron_agent_is_running(arg_runner: [*c]aeron_agent_runner_t) callconv(.c) bool;
 pub fn aeron_agent_idle(arg_runner: [*c]aeron_agent_runner_t, arg_work_count: c_int) callconv(.c) void {
     var runner = arg_runner;
@@ -1681,6 +1751,7 @@ pub extern fn memcpy(noalias __dest: ?*anyopaque, noalias __src: ?*const anyopaq
 pub extern fn memmove(__dest: ?*anyopaque, __src: ?*const anyopaque, __n: usize) ?*anyopaque;
 pub extern fn memccpy(noalias __dest: ?*anyopaque, noalias __src: ?*const anyopaque, __c: c_int, __n: usize) ?*anyopaque;
 pub extern fn memset(__s: ?*anyopaque, __c: c_int, __n: usize) ?*anyopaque;
+pub extern fn memset_explicit(__s: ?*anyopaque, __c: c_int, __n: usize) ?*anyopaque;
 pub extern fn memcmp(__s1: ?*const anyopaque, __s2: ?*const anyopaque, __n: usize) c_int;
 pub extern fn __memcmpeq(__s1: ?*const anyopaque, __s2: ?*const anyopaque, __n: usize) c_int;
 pub extern fn memchr(__s: ?*const anyopaque, __c: c_int, __n: usize) ?*anyopaque;
@@ -1734,13 +1805,60 @@ pub extern fn __stpcpy(noalias __dest: [*c]u8, noalias __src: [*c]const u8) [*c]
 pub extern fn stpcpy(noalias __dest: [*c]u8, noalias __src: [*c]const u8) [*c]u8;
 pub extern fn __stpncpy(noalias __dest: [*c]u8, noalias __src: [*c]const u8, __n: usize) [*c]u8;
 pub extern fn stpncpy(noalias __dest: [*c]u8, noalias __src: [*c]const u8, __n: usize) [*c]u8;
-pub extern fn strlcpy(noalias __dest: [*c]u8, noalias __src: [*c]const u8, __n: usize) usize;
-pub extern fn strlcat(noalias __dest: [*c]u8, noalias __src: [*c]const u8, __n: usize) usize;
+pub extern fn __assert_fail(__assertion: [*c]const u8, __file: [*c]const u8, __line: c_uint, __function: [*c]const u8) noreturn;
+pub extern fn __assert_perror_fail(__errnum: c_int, __file: [*c]const u8, __line: c_uint, __function: [*c]const u8) noreturn;
+pub extern fn __assert(__assertion: [*c]const u8, __file: [*c]const u8, __line: c_int) noreturn;
+pub fn aeron_cache_line_align_buffer(arg_buffer: [*c]u8) callconv(.c) [*c]u8 {
+    var buffer = arg_buffer;
+    _ = &buffer;
+    var remainder: usize = @as(usize, @intCast(@intFromPtr(buffer))) % @as(usize, @as(c_uint, 64));
+    _ = &remainder;
+    return if (@as(usize, 0) == remainder) buffer else buffer + (@as(usize, @as(c_uint, 64)) -% remainder);
+}
+pub fn aeron_number_of_trailing_zeroes(arg_value: i32) callconv(.c) c_int {
+    var value = arg_value;
+    _ = &value;
+    if (@as(c_int, 0) == value) {
+        return 32;
+    }
+    return __builtin.ctz(@bitCast(@as(c_int, value)));
+} // include/util/aeron_bitutil.h:93:12: warning: TODO implement function '__builtin_ctzll' in std.zig.c_builtins
+// include/util/aeron_bitutil.h:86:12: warning: unable to translate function, demoted to extern
+pub extern fn aeron_number_of_trailing_zeroes_u64(arg_value: u64) callconv(.c) c_int;
+pub fn aeron_number_of_leading_zeroes(arg_value: u32) callconv(.c) c_int {
+    var value = arg_value;
+    _ = &value;
+    if (@as(u32, 0) == value) {
+        return 32;
+    }
+    return __builtin.clz(value);
+} // include/util/aeron_bitutil.h:149:12: warning: TODO implement function '__builtin_clzll' in std.zig.c_builtins
+// include/util/aeron_bitutil.h:142:12: warning: unable to translate function, demoted to extern
+pub extern fn aeron_number_of_leading_zeroes_u64(arg_value: u64) callconv(.c) c_int;
+pub fn aeron_find_next_power_of_two(arg_value: i32) callconv(.c) i32 {
+    var value = arg_value;
+    _ = &value;
+    value -= 1;
+    {
+        var i: usize = 1;
+        _ = &i;
+        while (i < (@sizeOf(@TypeOf(value)) *% @as(c_ulong, 8))) : (i = i *% @as(usize, 2)) {
+            {
+                const ref = &value;
+                ref.* = @bitCast(@as(c_uint, @truncate(@as(usize, @bitCast(@as(c_long, ref.*))) | (@as(usize, @bitCast(@as(c_long, value))) >> @intCast(i)))));
+            }
+        }
+    }
+    return value + @as(c_int, 1);
+}
+pub extern fn aeron_randomised_int32() i32;
 pub const struct_aeron_frame_header_stct = extern struct {
     frame_length: i32 = 0,
     version: i8 = 0,
     flags: u8 = 0,
     type: i16 = 0,
+    pub const aeron_is_frame_valid = __root.aeron_is_frame_valid;
+    pub const valid = __root.aeron_is_frame_valid;
 };
 pub const aeron_frame_header_t = struct_aeron_frame_header_stct;
 pub const struct_aeron_data_header_as_longs_stct = extern struct {
@@ -1789,7 +1907,11 @@ pub const struct_aeron_status_message_header_stct = extern struct {
     pub const tag = __root.aeron_udp_protocol_group_tag;
 };
 pub const aeron_status_message_header_t = struct_aeron_status_message_header_stct;
-pub const struct_aeron_error_stct = extern struct {
+pub const struct_aeron_status_message_optional_header_stct = extern struct {
+    group_tag: i64 = 0,
+};
+pub const aeron_status_message_optional_header_t = struct_aeron_status_message_optional_header_stct;
+pub const struct_aeron_error_header_stct = extern struct {
     frame_header: aeron_frame_header_t = @import("std").mem.zeroes(aeron_frame_header_t),
     session_id: i32 = 0,
     stream_id: i32 = 0,
@@ -1798,11 +1920,7 @@ pub const struct_aeron_error_stct = extern struct {
     error_code: i32 = 0,
     error_length: i32 = 0,
 };
-pub const aeron_error_t = struct_aeron_error_stct;
-pub const struct_aeron_status_message_optional_header_stct = extern struct {
-    group_tag: i64 = 0,
-};
-pub const aeron_status_message_optional_header_t = struct_aeron_status_message_optional_header_stct;
+pub const aeron_error_header_t = struct_aeron_error_header_stct;
 pub const struct_aeron_rttm_header_stct = extern struct {
     frame_header: aeron_frame_header_t = @import("std").mem.zeroes(aeron_frame_header_t),
     session_id: i32 = 0,
@@ -1848,6 +1966,48 @@ pub const struct_aeron_response_setup_header_stct = extern struct {
 };
 pub const aeron_response_setup_header_t = struct_aeron_response_setup_header_stct;
 pub extern fn aeron_udp_protocol_group_tag(sm: [*c]aeron_status_message_header_t, group_tag: [*c]i64) c_int;
+pub fn aeron_is_frame_valid(arg_header: [*c]const aeron_frame_header_t, packet_length: usize) callconv(.c) bool {
+    var header = arg_header;
+    _ = &header;
+    _ = &packet_length;
+    if (((packet_length >= @sizeOf(aeron_frame_header_t)) and (header.*.frame_length >= @as(c_int, 0))) and (@as(c_int, 0) == @as(c_int, header.*.version))) {
+        if ((@as(c_int, 1) == @as(c_int, header.*.type)) or (@as(c_int, 0) == @as(c_int, header.*.type))) {
+            return (packet_length >= @sizeOf(aeron_data_header_t)) and (@as(usize, 0) == (packet_length & @as(usize, @as(c_uint, @bitCast(@as(c_int, @as(c_int, 32)))) -% @as(c_uint, 1))));
+        }
+        const frame_length: usize = @bitCast(@as(c_long, header.*.frame_length));
+        _ = &frame_length;
+        while (true) {
+            switch (@as(c_int, header.*.type)) {
+                @as(c_int, 2) => {
+                    return (packet_length >= @sizeOf(aeron_nak_header_t)) and (frame_length <= packet_length);
+                },
+                @as(c_int, 3), @as(c_int, 10) => {
+                    return (packet_length >= @sizeOf(aeron_status_message_header_t)) and (frame_length <= packet_length);
+                },
+                @as(c_int, 4) => {
+                    return (packet_length >= @sizeOf(aeron_error_header_t)) and (frame_length <= packet_length);
+                },
+                @as(c_int, 5) => {
+                    return packet_length >= @sizeOf(aeron_setup_header_t);
+                },
+                @as(c_int, 6) => {
+                    return (packet_length >= @sizeOf(aeron_rttm_header_t)) and (frame_length <= packet_length);
+                },
+                @as(c_int, 7) => {
+                    return (packet_length >= (@sizeOf(aeron_frame_header_t) +% @sizeOf(aeron_resolution_header_ipv4_t))) and (frame_length <= packet_length);
+                },
+                @as(c_int, 11) => {
+                    return (packet_length >= @sizeOf(aeron_response_setup_header_t)) and (frame_length <= packet_length);
+                },
+                else => {
+                    return @"false" != 0;
+                },
+            }
+            break;
+        }
+    }
+    return @"false" != 0;
+}
 pub fn aeron_res_header_address_length(arg_res_type: i8) callconv(.c) usize {
     var res_type = arg_res_type;
     _ = &res_type;
@@ -1856,58 +2016,13 @@ pub fn aeron_res_header_address_length(arg_res_type: i8) callconv(.c) usize {
 pub fn aeron_compute_max_message_length(arg_term_length: usize) callconv(.c) usize {
     var term_length = arg_term_length;
     _ = &term_length;
-    var max_length_for_term: usize = term_length / @as(usize, 8);
+    var max_length_for_term: usize = term_length >> @intCast(@as(usize, 3));
     _ = &max_length_for_term;
     return if (max_length_for_term < @as(usize, (@as(c_uint, 16) *% @as(c_uint, 1024)) *% @as(c_uint, 1024))) max_length_for_term else @as(usize, (@as(c_uint, 16) *% @as(c_uint, 1024)) *% @as(c_uint, 1024));
 }
 pub extern fn aeron_res_header_entry_length_ipv4(header: [*c]aeron_resolution_header_ipv4_t) usize;
 pub extern fn aeron_res_header_entry_length_ipv6(header: [*c]aeron_resolution_header_ipv6_t) usize;
 pub extern fn aeron_res_header_entry_length(res: ?*anyopaque, remaining: usize) c_int;
-pub extern fn __assert_fail(__assertion: [*c]const u8, __file: [*c]const u8, __line: c_uint, __function: [*c]const u8) noreturn;
-pub extern fn __assert_perror_fail(__errnum: c_int, __file: [*c]const u8, __line: c_uint, __function: [*c]const u8) noreturn;
-pub extern fn __assert(__assertion: [*c]const u8, __file: [*c]const u8, __line: c_int) noreturn;
-pub fn aeron_cache_line_align_buffer(arg_buffer: [*c]u8) callconv(.c) [*c]u8 {
-    var buffer = arg_buffer;
-    _ = &buffer;
-    var remainder: usize = @as(usize, @intCast(@intFromPtr(buffer))) % @as(usize, @as(c_uint, 64));
-    _ = &remainder;
-    return if (@as(usize, 0) == remainder) buffer else buffer + (@as(usize, @as(c_uint, 64)) -% remainder);
-}
-pub fn aeron_number_of_trailing_zeroes(arg_value: i32) callconv(.c) c_int {
-    var value = arg_value;
-    _ = &value;
-    if (@as(c_int, 0) == value) {
-        return 32;
-    }
-    return __builtin.ctz(@bitCast(@as(c_int, value)));
-} // aeron-1.48.6/aeron-client/src/main/c/util/aeron_bitutil.h:103:12: warning: TODO implement function '__builtin_ctzll' in std.zig.c_builtins
-// aeron-1.48.6/aeron-client/src/main/c/util/aeron_bitutil.h:95:12: warning: unable to translate function, demoted to extern
-pub extern fn aeron_number_of_trailing_zeroes_u64(arg_value: u64) callconv(.c) c_int;
-pub fn aeron_number_of_leading_zeroes(arg_value: i32) callconv(.c) c_int {
-    var value = arg_value;
-    _ = &value;
-    if (@as(c_int, 0) == value) {
-        return 32;
-    }
-    return __builtin.clz(@bitCast(@as(c_int, value)));
-}
-pub fn aeron_find_next_power_of_two(arg_value: i32) callconv(.c) i32 {
-    var value = arg_value;
-    _ = &value;
-    value -= 1;
-    {
-        var i: usize = 1;
-        _ = &i;
-        while (i < (@sizeOf(@TypeOf(value)) *% @as(c_ulong, 8))) : (i = i *% @as(usize, 2)) {
-            {
-                const ref = &value;
-                ref.* = @bitCast(@as(c_uint, @truncate(@as(usize, @bitCast(@as(c_long, ref.*))) | (@as(usize, @bitCast(@as(c_long, value))) >> @intCast(i)))));
-            }
-        }
-    }
-    return value + @as(c_int, 1);
-}
-pub extern fn aeron_randomised_int32() i32;
 pub fn aeron_add_wrap_i32(arg_a: i32, arg_b: i32) callconv(.c) i32 {
     var a = arg_a;
     _ = &a;
@@ -1985,7 +2100,8 @@ pub const struct_aeron_logbuffer_metadata_stct = extern struct {
     spies_simulate_connection: u8 = 0,
     tether: u8 = 0,
     is_publication_revoked: u8 = 0,
-    pad3: [3]u8 = @import("std").mem.zeroes([3]u8),
+    type: u8 = 0,
+    pad3: [2]u8 = @import("std").mem.zeroes([2]u8),
     untethered_linger_timeout_ns: i64 = 0,
     pub const aeron_logbuffer_cas_raw_tail = __root.aeron_logbuffer_cas_raw_tail;
     pub const aeron_logbuffer_cas_active_term_count = __root.aeron_logbuffer_cas_active_term_count;
@@ -2094,8 +2210,8 @@ pub fn aeron_logbuffer_cas_raw_tail(arg_log_meta_data: [*c]aeron_logbuffer_metad
     var update_raw_tail = arg_update_raw_tail;
     _ = &update_raw_tail;
     return aeron_cas_int64(&log_meta_data.*.term_tail_counters[partition_index], expected_raw_tail, update_raw_tail);
-} // aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:27:25: warning: TODO asm stmt
-// aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_logbuffer_descriptor.h:175:16: warning: unable to translate function, demoted to extern
+} // include/concurrent/aeron_atomic64_gcc_x86_64.h:30:473: warning: TODO asm stmt
+// include/concurrent/aeron_logbuffer_descriptor.h:180:16: warning: unable to translate function, demoted to extern
 pub extern fn aeron_logbuffer_active_term_count(arg_log_meta_data: [*c]aeron_logbuffer_metadata_t) callconv(.c) i32;
 pub fn aeron_logbuffer_cas_active_term_count(arg_log_meta_data: [*c]aeron_logbuffer_metadata_t, arg_expected_term_count: i32, arg_update_term_count: i32) callconv(.c) bool {
     var log_meta_data = arg_log_meta_data;
@@ -2105,8 +2221,8 @@ pub fn aeron_logbuffer_cas_active_term_count(arg_log_meta_data: [*c]aeron_logbuf
     var update_term_count = arg_update_term_count;
     _ = &update_term_count;
     return aeron_cas_int32(&log_meta_data.*.active_term_count, expected_term_count, update_term_count);
-} // aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:27:25: warning: TODO asm stmt
-// aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_logbuffer_descriptor.h:190:13: warning: unable to translate function, demoted to extern
+} // include/concurrent/aeron_atomic64_gcc_x86_64.h:30:473: warning: TODO asm stmt
+// include/concurrent/aeron_logbuffer_descriptor.h:195:13: warning: unable to translate function, demoted to extern
 pub extern fn aeron_logbuffer_rotate_log(arg_log_meta_data: [*c]aeron_logbuffer_metadata_t, arg_current_term_count: i32, arg_current_term_id: i32) callconv(.c) bool;
 pub fn aeron_logbuffer_fill_default_header(arg_log_meta_data_buffer: [*c]u8, arg_session_id: i32, arg_stream_id: i32, arg_initial_term_id: i32) callconv(.c) void {
     var log_meta_data_buffer = arg_log_meta_data_buffer;
@@ -2131,112 +2247,9 @@ pub fn aeron_logbuffer_fill_default_header(arg_log_meta_data_buffer: [*c]u8, arg
     data_header.*.term_id = initial_term_id;
     data_header.*.term_offset = 0;
     data_header.*.reserved_value = @as(c_long, 0);
-}
-pub fn aeron_logbuffer_metadata_init(arg_log_meta_data_buffer: [*c]u8, arg_end_of_stream_position: i64, arg_is_connected: i32, arg_active_transport_count: i32, arg_correlation_id: i64, arg_initial_term_id: i32, arg_mtu_length: i32, arg_term_length: i32, arg_page_size: i32, arg_publication_window_length: i32, arg_receiver_window_length: i32, arg_socket_sndbuf_length: i32, arg_os_default_socket_sndbuf_length: i32, arg_os_max_socket_sndbuf_length: i32, arg_socket_rcvbuf_length: i32, arg_os_default_socket_rcvbuf_length: i32, arg_os_max_socket_rcvbuf_length: i32, arg_max_resend: i32, arg_session_id: i32, arg_stream_id: i32, arg_entity_tag: i64, arg_response_correlation_id: i64, arg_linger_timeout_ns: i64, arg_untethered_window_limit_timeout_ns: i64, arg_untethered_linger_timeout_ns: i64, arg_untethered_resting_timeout_ns: i64, arg_group: u8, arg_is_response: u8, arg_rejoin: u8, arg_reliable: u8, arg_sparse: u8, arg_signal_eos: u8, arg_spies_simulate_connection: u8, arg_tether: u8) callconv(.c) void {
-    var log_meta_data_buffer = arg_log_meta_data_buffer;
-    _ = &log_meta_data_buffer;
-    var end_of_stream_position = arg_end_of_stream_position;
-    _ = &end_of_stream_position;
-    var is_connected = arg_is_connected;
-    _ = &is_connected;
-    var active_transport_count = arg_active_transport_count;
-    _ = &active_transport_count;
-    var correlation_id = arg_correlation_id;
-    _ = &correlation_id;
-    var initial_term_id = arg_initial_term_id;
-    _ = &initial_term_id;
-    var mtu_length = arg_mtu_length;
-    _ = &mtu_length;
-    var term_length = arg_term_length;
-    _ = &term_length;
-    var page_size = arg_page_size;
-    _ = &page_size;
-    var publication_window_length = arg_publication_window_length;
-    _ = &publication_window_length;
-    var receiver_window_length = arg_receiver_window_length;
-    _ = &receiver_window_length;
-    var socket_sndbuf_length = arg_socket_sndbuf_length;
-    _ = &socket_sndbuf_length;
-    var os_default_socket_sndbuf_length = arg_os_default_socket_sndbuf_length;
-    _ = &os_default_socket_sndbuf_length;
-    var os_max_socket_sndbuf_length = arg_os_max_socket_sndbuf_length;
-    _ = &os_max_socket_sndbuf_length;
-    var socket_rcvbuf_length = arg_socket_rcvbuf_length;
-    _ = &socket_rcvbuf_length;
-    var os_default_socket_rcvbuf_length = arg_os_default_socket_rcvbuf_length;
-    _ = &os_default_socket_rcvbuf_length;
-    var os_max_socket_rcvbuf_length = arg_os_max_socket_rcvbuf_length;
-    _ = &os_max_socket_rcvbuf_length;
-    var max_resend = arg_max_resend;
-    _ = &max_resend;
-    var session_id = arg_session_id;
-    _ = &session_id;
-    var stream_id = arg_stream_id;
-    _ = &stream_id;
-    var entity_tag = arg_entity_tag;
-    _ = &entity_tag;
-    var response_correlation_id = arg_response_correlation_id;
-    _ = &response_correlation_id;
-    var linger_timeout_ns = arg_linger_timeout_ns;
-    _ = &linger_timeout_ns;
-    var untethered_window_limit_timeout_ns = arg_untethered_window_limit_timeout_ns;
-    _ = &untethered_window_limit_timeout_ns;
-    var untethered_linger_timeout_ns = arg_untethered_linger_timeout_ns;
-    _ = &untethered_linger_timeout_ns;
-    var untethered_resting_timeout_ns = arg_untethered_resting_timeout_ns;
-    _ = &untethered_resting_timeout_ns;
-    var group = arg_group;
-    _ = &group;
-    var is_response = arg_is_response;
-    _ = &is_response;
-    var rejoin = arg_rejoin;
-    _ = &rejoin;
-    var reliable = arg_reliable;
-    _ = &reliable;
-    var sparse = arg_sparse;
-    _ = &sparse;
-    var signal_eos = arg_signal_eos;
-    _ = &signal_eos;
-    var spies_simulate_connection = arg_spies_simulate_connection;
-    _ = &spies_simulate_connection;
-    var tether = arg_tether;
-    _ = &tether;
-    var log_meta_data: [*c]aeron_logbuffer_metadata_t = @ptrCast(@alignCast(log_meta_data_buffer));
-    _ = &log_meta_data;
-    log_meta_data.*.end_of_stream_position = end_of_stream_position;
-    log_meta_data.*.is_connected = is_connected;
-    log_meta_data.*.active_transport_count = active_transport_count;
-    log_meta_data.*.correlation_id = correlation_id;
-    log_meta_data.*.initial_term_id = initial_term_id;
-    log_meta_data.*.mtu_length = mtu_length;
-    log_meta_data.*.term_length = term_length;
-    log_meta_data.*.page_size = page_size;
-    log_meta_data.*.publication_window_length = publication_window_length;
-    log_meta_data.*.receiver_window_length = receiver_window_length;
-    log_meta_data.*.socket_sndbuf_length = socket_sndbuf_length;
-    log_meta_data.*.os_default_socket_sndbuf_length = os_default_socket_sndbuf_length;
-    log_meta_data.*.os_max_socket_sndbuf_length = os_max_socket_sndbuf_length;
-    log_meta_data.*.socket_rcvbuf_length = socket_rcvbuf_length;
-    log_meta_data.*.os_default_socket_rcvbuf_length = os_default_socket_rcvbuf_length;
-    log_meta_data.*.os_max_socket_rcvbuf_length = os_max_socket_rcvbuf_length;
-    log_meta_data.*.max_resend = max_resend;
-    aeron_logbuffer_fill_default_header(log_meta_data_buffer, session_id, stream_id, initial_term_id);
-    log_meta_data.*.entity_tag = entity_tag;
-    log_meta_data.*.response_correlation_id = response_correlation_id;
-    log_meta_data.*.linger_timeout_ns = linger_timeout_ns;
-    log_meta_data.*.untethered_window_limit_timeout_ns = untethered_window_limit_timeout_ns;
-    log_meta_data.*.untethered_linger_timeout_ns = untethered_linger_timeout_ns;
-    log_meta_data.*.untethered_resting_timeout_ns = untethered_resting_timeout_ns;
-    log_meta_data.*.group = group;
-    log_meta_data.*.is_response = is_response;
-    log_meta_data.*.rejoin = rejoin;
-    log_meta_data.*.reliable = reliable;
-    log_meta_data.*.sparse = sparse;
-    log_meta_data.*.signal_eos = signal_eos;
-    log_meta_data.*.spies_simulate_connection = spies_simulate_connection;
-    log_meta_data.*.tether = tether;
-    log_meta_data.*.is_publication_revoked = @bitCast(@as(i8, @truncate(@"false")));
-}
+} // include/concurrent/aeron_atomic64_gcc_x86_64.h:40:395: warning: TODO asm stmt
+// include/concurrent/aeron_logbuffer_descriptor.h:241:13: warning: unable to translate function, demoted to extern
+pub extern fn aeron_logbuffer_metadata_init(arg_log_meta_data_buffer: [*c]u8, arg_end_of_stream_position: i64, arg_is_connected: i32, arg_active_transport_count: i32, arg_correlation_id: i64, arg_initial_term_id: i32, arg_mtu_length: i32, arg_term_length: i32, arg_page_size: i32, arg_publication_window_length: i32, arg_receiver_window_length: i32, arg_socket_sndbuf_length: i32, arg_os_default_socket_sndbuf_length: i32, arg_os_max_socket_sndbuf_length: i32, arg_socket_rcvbuf_length: i32, arg_os_default_socket_rcvbuf_length: i32, arg_os_max_socket_rcvbuf_length: i32, arg_max_resend: i32, arg_session_id: i32, arg_stream_id: i32, arg_entity_tag: i64, arg_response_correlation_id: i64, arg_linger_timeout_ns: i64, arg_untethered_window_limit_timeout_ns: i64, arg_untethered_linger_timeout_ns: i64, arg_untethered_resting_timeout_ns: i64, arg_group: u8, arg_is_response: u8, arg_rejoin: u8, arg_reliable: u8, arg_sparse: u8, arg_signal_eos: u8, arg_spies_simulate_connection: u8, arg_tether: u8, arg_type: u8) callconv(.c) void;
 pub fn aeron_logbuffer_apply_default_header(arg_log_meta_data_buffer: [*c]u8, arg_buffer: [*c]u8) callconv(.c) void {
     var log_meta_data_buffer = arg_log_meta_data_buffer;
     _ = &log_meta_data_buffer;
@@ -2267,11 +2280,17 @@ pub const aeron_mapped_buffer_t = struct_aeron_mapped_buffer_stct;
 pub extern fn aeron_is_directory(path: [*c]const u8) c_int;
 pub extern fn aeron_delete_directory(directory: [*c]const u8) c_int;
 pub extern fn aeron_mkdir_recursive(pathname: [*c]const u8, permission: c_int) c_int;
-pub extern fn aeron_map_new_file(mapped_file: [*c]aeron_mapped_file_t, path: [*c]const u8, fill_with_zeroes: bool) c_int;
+pub extern fn aeron_map_new_file(mapped_file: [*c]aeron_mapped_file_t, path: [*c]const u8, fill_with_zeroes: bool, page_size: u64) c_int;
 pub extern fn aeron_map_existing_file(mapped_file: [*c]aeron_mapped_file_t, path: [*c]const u8) c_int;
+pub extern fn aeron_map_readonly_file(mapped_file: [*c]aeron_mapped_file_t, path: [*c]const u8) c_int;
 pub extern fn aeron_unmap(mapped_file: [*c]aeron_mapped_file_t) c_int;
 pub extern fn aeron_msync(addr: ?*anyopaque, length: usize) c_int;
 pub extern fn aeron_delete_file(path: [*c]const u8) c_int;
+pub extern fn aeron_realpath(path: [*c]const u8, resolved_path: [*c]u8, resolved_path_len: usize) [*c]const u8;
+pub extern fn aeron_tmpdir(path: [*c]u8, path_len: usize) [*c]const u8;
+pub extern fn aeron_file_exists(path: [*c]const u8) bool;
+pub extern fn aeron_ftell(stream: ?*anyopaque) i64;
+pub extern fn aeron_open_file_append(path: [*c]const u8) ?*anyopaque;
 pub const useconds_t = __useconds_t;
 pub const socklen_t = __socklen_t;
 pub extern fn access(__name: [*c]const u8, __type: c_int) c_int;
@@ -2330,7 +2349,7 @@ pub const _PC_REC_XFER_ALIGN: c_int = 17;
 pub const _PC_ALLOC_SIZE_MIN: c_int = 18;
 pub const _PC_SYMLINK_MAX: c_int = 19;
 pub const _PC_2_SYMLINKS: c_int = 20;
-const enum_unnamed_15 = c_uint;
+const enum_unnamed_14 = c_uint;
 pub const _SC_ARG_MAX: c_int = 0;
 pub const _SC_CHILD_MAX: c_int = 1;
 pub const _SC_CLK_TCK: c_int = 2;
@@ -2548,7 +2567,7 @@ pub const _SC_THREAD_ROBUST_PRIO_INHERIT: c_int = 247;
 pub const _SC_THREAD_ROBUST_PRIO_PROTECT: c_int = 248;
 pub const _SC_MINSIGSTKSZ: c_int = 249;
 pub const _SC_SIGSTKSZ: c_int = 250;
-const enum_unnamed_16 = c_uint;
+const enum_unnamed_15 = c_uint;
 pub const _CS_PATH: c_int = 0;
 pub const _CS_V6_WIDTH_RESTRICTED_ENVS: c_int = 1;
 pub const _CS_GNU_LIBC_VERSION: c_int = 2;
@@ -2613,7 +2632,7 @@ pub const _CS_POSIX_V7_LPBIG_OFFBIG_LIBS: c_int = 1146;
 pub const _CS_POSIX_V7_LPBIG_OFFBIG_LINTFLAGS: c_int = 1147;
 pub const _CS_V6_ENV: c_int = 1148;
 pub const _CS_V7_ENV: c_int = 1149;
-const enum_unnamed_17 = c_uint;
+const enum_unnamed_16 = c_uint;
 pub extern fn pathconf(__path: [*c]const u8, __name: c_int) c_long;
 pub extern fn fpathconf(__fd: c_int, __name: c_int) c_long;
 pub extern fn sysconf(__name: c_int) c_long;
@@ -2703,7 +2722,6 @@ pub const struct_aeron_mapped_raw_log_stct = extern struct {
     term_length: usize = 0,
     pub const aeron_raw_log_map = __root.aeron_raw_log_map;
     pub const aeron_raw_log_map_existing = __root.aeron_raw_log_map_existing;
-    pub const aeron_raw_log_close = __root.aeron_raw_log_close;
     pub const aeron_raw_log_free = __root.aeron_raw_log_free;
     pub const map = __root.aeron_raw_log_map;
     pub const existing = __root.aeron_raw_log_map_existing;
@@ -2713,30 +2731,70 @@ pub extern fn aeron_ipc_publication_location(dst: [*c]u8, length: usize, aeron_d
 pub extern fn aeron_network_publication_location(dst: [*c]u8, length: usize, aeron_dir: [*c]const u8, correlation_id: i64) c_int;
 pub extern fn aeron_publication_image_location(dst: [*c]u8, length: usize, aeron_dir: [*c]const u8, correlation_id: i64) c_int;
 pub extern fn aeron_temp_filename(filename: [*c]u8, length: usize) usize;
+pub extern fn aeron_temp_dir(dir_template: [*c]const u8) [*c]const u8;
 pub const aeron_raw_log_map_func_t = ?*const fn ([*c]aeron_mapped_raw_log_t, [*c]const u8, bool, u64, u64) callconv(.c) c_int;
-pub const aeron_raw_log_close_func_t = ?*const fn ([*c]aeron_mapped_raw_log_t, filename: [*c]const u8) callconv(.c) c_int;
 pub const aeron_raw_log_free_func_t = ?*const fn ([*c]aeron_mapped_raw_log_t, filename: [*c]const u8) callconv(.c) bool;
 pub extern fn aeron_raw_log_map(mapped_raw_log: [*c]aeron_mapped_raw_log_t, path: [*c]const u8, use_sparse_files: bool, term_length: u64, page_size: u64) c_int;
 pub extern fn aeron_raw_log_map_existing(mapped_raw_log: [*c]aeron_mapped_raw_log_t, path: [*c]const u8, pre_touch: bool) c_int;
-pub extern fn aeron_raw_log_close(mapped_raw_log: [*c]aeron_mapped_raw_log_t, filename: [*c]const u8) c_int;
 pub extern fn aeron_raw_log_free(mapped_raw_log: [*c]aeron_mapped_raw_log_t, filename: [*c]const u8) bool;
 pub extern fn aeron_file_resolve(parent: [*c]const u8, child: [*c]const u8, buffer: [*c]u8, buffer_len: usize) c_int;
-pub const AERON_OFFER_SUCCESS: c_int = 0;
-pub const AERON_OFFER_ERROR: c_int = -2;
-pub const AERON_OFFER_FULL: c_int = -1;
-pub const enum_aeron_queue_offer_result_stct = c_int;
-pub const aeron_queue_offer_result_t = enum_aeron_queue_offer_result_stct;
-pub const aeron_queue_drain_func_t = ?*const fn (clientd: ?*anyopaque, item: ?*anyopaque) callconv(.c) void;
-pub extern fn aeron_mpsc_concurrent_array_queue_init(queue: [*c]aeron_mpsc_concurrent_array_queue_t, length: usize) c_int;
-pub extern fn aeron_mpsc_concurrent_array_queue_close(queue: [*c]aeron_mpsc_concurrent_array_queue_t) c_int; // aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:27:25: warning: TODO asm stmt
-// aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_mpsc_concurrent_array_queue.h:52:35: warning: unable to translate function, demoted to extern
-pub extern fn aeron_mpsc_concurrent_array_queue_offer(arg_queue: [*c]aeron_mpsc_concurrent_array_queue_t, arg_element: ?*anyopaque) callconv(.c) aeron_queue_offer_result_t; // aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:27:25: warning: TODO asm stmt
-// aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_mpsc_concurrent_array_queue.h:89:15: warning: unable to translate function, demoted to extern
-pub extern fn aeron_mpsc_concurrent_array_queue_drain(arg_queue: [*c]aeron_mpsc_concurrent_array_queue_t, arg_func: aeron_queue_drain_func_t, arg_clientd: ?*anyopaque, arg_limit: usize) callconv(.c) usize; // aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:27:25: warning: TODO asm stmt
-// aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_mpsc_concurrent_array_queue.h:116:15: warning: unable to translate function, demoted to extern
-pub extern fn aeron_mpsc_concurrent_array_queue_drain_all(arg_queue: [*c]aeron_mpsc_concurrent_array_queue_t, arg_func: aeron_queue_drain_func_t, arg_clientd: ?*anyopaque) callconv(.c) usize; // aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:27:25: warning: TODO asm stmt
-// aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_mpsc_concurrent_array_queue.h:126:15: warning: unable to translate function, demoted to extern
-pub extern fn aeron_mpsc_concurrent_array_queue_size(arg_queue: [*c]aeron_mpsc_concurrent_array_queue_t) callconv(.c) usize;
+pub const struct_aeron_rb_record_descriptor_stct = extern struct {
+    length: i32 = 0,
+    msg_type_id: i32 = 0,
+};
+pub const aeron_rb_record_descriptor_t = struct_aeron_rb_record_descriptor_stct;
+pub const AERON_RB_SUCCESS: c_int = 0;
+pub const AERON_RB_ERROR: c_int = -2;
+pub const AERON_RB_FULL: c_int = -1;
+pub const enum_aeron_rb_write_result_stct = c_int;
+pub const aeron_rb_write_result_t = enum_aeron_rb_write_result_stct;
+pub const aeron_rb_handler_t = ?*const fn (i32, ?*const anyopaque, usize, ?*anyopaque) callconv(.c) void;
+pub const AERON_RB_ABORT: c_int = 0;
+pub const AERON_RB_BREAK: c_int = 1;
+pub const AERON_RB_COMMIT: c_int = 2;
+pub const AERON_RB_CONTINUE: c_int = 3;
+pub const enum_aeron_rb_read_action_stct = c_uint;
+pub const aeron_rb_read_action_t = enum_aeron_rb_read_action_stct;
+pub const aeron_rb_controlled_handler_t = ?*const fn (i32, ?*const anyopaque, usize, ?*anyopaque) callconv(.c) aeron_rb_read_action_t;
+pub extern fn aeron_mpsc_rb_init(ring_buffer: [*c]aeron_mpsc_rb_t, buffer: ?*anyopaque, length: usize) c_int;
+pub extern fn aeron_mpsc_rb_write(ring_buffer: [*c]aeron_mpsc_rb_t, msg_type_id: i32, msg: ?*const anyopaque, length: usize) aeron_rb_write_result_t;
+pub extern fn aeron_mpsc_rb_try_claim(ring_buffer: [*c]aeron_mpsc_rb_t, msg_type_id: i32, length: usize) i32;
+pub extern fn aeron_mpsc_rb_commit(ring_buffer: [*c]aeron_mpsc_rb_t, offset: i32) c_int;
+pub extern fn aeron_mpsc_rb_abort(ring_buffer: [*c]aeron_mpsc_rb_t, offset: i32) c_int;
+pub extern fn aeron_mpsc_rb_read(ring_buffer: [*c]aeron_mpsc_rb_t, handler: aeron_rb_handler_t, clientd: ?*anyopaque, message_count_limit: usize) usize;
+pub extern fn aeron_mpsc_rb_controlled_read(ring_buffer: [*c]aeron_mpsc_rb_t, handler: aeron_rb_controlled_handler_t, clientd: ?*anyopaque, message_count_limit: usize) usize;
+pub extern fn aeron_mpsc_rb_next_correlation_id(ring_buffer: [*c]aeron_mpsc_rb_t) i64;
+pub extern fn aeron_mpsc_rb_consumer_heartbeat_time(ring_buffer: [*c]aeron_mpsc_rb_t, now_ms: i64) void;
+pub extern fn aeron_mpsc_rb_consumer_heartbeat_time_value(ring_buffer: [*c]aeron_mpsc_rb_t) i64;
+pub extern fn aeron_mpsc_rb_unblock(ring_buffer: [*c]aeron_mpsc_rb_t) bool; // include/concurrent/aeron_atomic64_gcc_x86_64.h:30:473: warning: TODO asm stmt
+// include/concurrent/aeron_mpsc_rb.h:66:16: warning: unable to translate function, demoted to extern
+pub extern fn aeron_mpsc_rb_consumer_position(arg_ring_buffer: [*c]aeron_mpsc_rb_t) callconv(.c) i64; // include/concurrent/aeron_atomic64_gcc_x86_64.h:30:473: warning: TODO asm stmt
+// include/concurrent/aeron_mpsc_rb.h:73:16: warning: unable to translate function, demoted to extern
+pub extern fn aeron_mpsc_rb_producer_position(arg_ring_buffer: [*c]aeron_mpsc_rb_t) callconv(.c) i64;
+pub fn aeron_mpsc_rb_size(arg_ring_buffer: [*c]aeron_mpsc_rb_t) callconv(.c) i64 {
+    var ring_buffer = arg_ring_buffer;
+    _ = &ring_buffer;
+    var consumer_position_before: i64 = undefined;
+    _ = &consumer_position_before;
+    var producer_position: i64 = undefined;
+    _ = &producer_position;
+    var consumer_position_after: i64 = undefined;
+    _ = &consumer_position_after;
+    while (true) {
+        consumer_position_before = aeron_mpsc_rb_consumer_position(ring_buffer);
+        producer_position = aeron_mpsc_rb_producer_position(ring_buffer);
+        consumer_position_after = aeron_mpsc_rb_consumer_position(ring_buffer);
+        if (!(consumer_position_before != consumer_position_after)) break;
+    }
+    const size: i64 = producer_position - consumer_position_after;
+    _ = &size;
+    if (size < @as(i64, 0)) {
+        return 0;
+    } else if (size > @as(i64, @bitCast(@as(c_ulong, @truncate(ring_buffer.*.capacity))))) {
+        return @bitCast(@as(c_ulong, @truncate(ring_buffer.*.capacity)));
+    }
+    return size;
+}
 
 pub const __VERSION__ = "Aro aro-zig";
 pub const __Aro__ = "";
@@ -2775,40 +2833,7 @@ pub const __SEG_GS = @as(c_int, 1);
 pub const __SEG_FS = @as(c_int, 1);
 pub const __seg_gs = @compileError("unable to translate macro: undefined identifier `address_space`"); // <builtin>:33:9
 pub const __seg_fs = @compileError("unable to translate macro: undefined identifier `address_space`"); // <builtin>:34:9
-pub const __LAHF_SAHF__ = @as(c_int, 1);
-pub const __AES__ = @as(c_int, 1);
-pub const __VAES__ = @as(c_int, 1);
-pub const __PCLMUL__ = @as(c_int, 1);
-pub const __LZCNT__ = @as(c_int, 1);
-pub const __RDRND__ = @as(c_int, 1);
-pub const __FSGSBASE__ = @as(c_int, 1);
-pub const __BMI__ = @as(c_int, 1);
-pub const __BMI2__ = @as(c_int, 1);
-pub const __POPCNT__ = @as(c_int, 1);
-pub const __PRFCHW__ = @as(c_int, 1);
-pub const __RDSEED__ = @as(c_int, 1);
-pub const __ADX__ = @as(c_int, 1);
-pub const __MOVBE__ = @as(c_int, 1);
-pub const __SSE4A__ = @as(c_int, 1);
-pub const __FMA__ = @as(c_int, 1);
-pub const __F16C__ = @as(c_int, 1);
-pub const __SHA__ = @as(c_int, 1);
 pub const __FXSR__ = @as(c_int, 1);
-pub const __XSAVE__ = @as(c_int, 1);
-pub const __XSAVEOPT__ = @as(c_int, 1);
-pub const __CLFLUSHOPT__ = @as(c_int, 1);
-pub const __CLWB__ = @as(c_int, 1);
-pub const __WBNOINVD__ = @as(c_int, 1);
-pub const __RDPID__ = @as(c_int, 1);
-pub const __INVPCID__ = @as(c_int, 1);
-pub const __CMPCCXADD__ = @as(c_int, 1);
-pub const __CRC32__ = @as(c_int, 1);
-pub const __AVX2__ = @as(c_int, 1);
-pub const __AVX__ = @as(c_int, 1);
-pub const __SSE4_2__ = @as(c_int, 1);
-pub const __SSE4_1__ = @as(c_int, 1);
-pub const __SSSE3__ = @as(c_int, 1);
-pub const __SSE3__ = @as(c_int, 1);
 pub const __SSE2__ = @as(c_int, 1);
 pub const __SSE__ = @as(c_int, 1);
 pub const __SSE_MATH__ = @as(c_int, 1);
@@ -2889,10 +2914,10 @@ pub const __SIZEOF_INT128__ = @as(c_int, 16);
 pub const __INTPTR_TYPE__ = c_long;
 pub const __UINTPTR_TYPE__ = c_ulong;
 pub const __INTMAX_TYPE__ = c_long;
-pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`"); // <builtin>:150:9
+pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`"); // <builtin>:116:9
 pub const __INTMAX_C = __helpers.L_SUFFIX;
 pub const __UINTMAX_TYPE__ = c_ulong;
-pub const __UINTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `UL`"); // <builtin>:153:9
+pub const __UINTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `UL`"); // <builtin>:119:9
 pub const __UINTMAX_C = __helpers.UL_SUFFIX;
 pub const __PTRDIFF_TYPE__ = c_long;
 pub const __SIZE_TYPE__ = c_ulong;
@@ -2927,8 +2952,7 @@ pub inline fn __INT32_C(c: anytype) @TypeOf(c) {
 pub const __INT64_TYPE__ = c_long;
 pub const __INT64_FMTd__ = "ld";
 pub const __INT64_FMTi__ = "li";
-pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`"); // <builtin>:179:9
-pub const __INT64_C = __helpers.L_SUFFIX;
+pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`"); // <builtin>:145:9
 pub const __UINT8_TYPE__ = u8;
 pub const __UINT8_FMTo__ = "hho";
 pub const __UINT8_FMTu__ = "hhu";
@@ -2958,7 +2982,7 @@ pub const __UINT32_FMTo__ = "o";
 pub const __UINT32_FMTu__ = "u";
 pub const __UINT32_FMTx__ = "x";
 pub const __UINT32_FMTX__ = "X";
-pub const __UINT32_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `U`"); // <builtin>:204:9
+pub const __UINT32_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `U`"); // <builtin>:170:9
 pub const __UINT32_C = __helpers.U_SUFFIX;
 pub const __UINT32_MAX__ = __helpers.promoteIntLiteral(c_uint, 4294967295, .decimal);
 pub const __INT32_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
@@ -2967,8 +2991,7 @@ pub const __UINT64_FMTo__ = "lo";
 pub const __UINT64_FMTu__ = "lu";
 pub const __UINT64_FMTx__ = "lx";
 pub const __UINT64_FMTX__ = "lX";
-pub const __UINT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `UL`"); // <builtin>:213:9
-pub const __UINT64_C = __helpers.UL_SUFFIX;
+pub const __UINT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `UL`"); // <builtin>:179:9
 pub const __UINT64_MAX__ = __helpers.promoteIntLiteral(c_ulong, 18446744073709551615, .decimal);
 pub const __INT64_MAX__ = __helpers.promoteIntLiteral(c_long, 9223372036854775807, .decimal);
 pub const __INT_LEAST8_TYPE__ = i8;
@@ -3118,12 +3141,16 @@ pub const __LDBL_MIN__ = @as(c_longdouble, 3.36210314311209350626e-4932);
 pub const __FLT_EVAL_METHOD__ = @as(c_int, 0);
 pub const __FLT_RADIX__ = @as(c_int, 2);
 pub const __DECIMAL_DIG__ = __LDBL_DECIMAL_DIG__;
+pub const __pic__ = @as(c_int, 2);
+pub const __PIC__ = @as(c_int, 2);
+pub const __GLIBC_MINOR__ = @as(c_int, 31);
 pub const AERON_C_CONTEXT_H = "";
 pub const AERON_C_H = "";
 pub const @"bool" = bool;
 pub const @"true" = @as(c_int, 1);
 pub const @"false" = @as(c_int, 0);
 pub const __bool_true_false_are_defined = @as(c_int, 1);
+pub const __CLANG_STDINT_H = "";
 pub const _STDINT_H = @as(c_int, 1);
 pub const _FEATURES_H = @as(c_int, 1);
 pub const __KERNEL_STRICT_NAMES = "";
@@ -3137,14 +3164,14 @@ pub inline fn __glibc_clang_prereq(maj: anytype, min: anytype) @TypeOf(@as(c_int
     _ = &min;
     return @as(c_int, 0);
 }
-pub const __GLIBC_USE = @compileError("unable to translate macro: undefined identifier `__GLIBC_USE_`"); // /usr/include/features.h:191:9
+pub const __GLIBC_USE = @compileError("unable to translate macro: undefined identifier `__GLIBC_USE_`"); // /usr/lib/zig/libc/include/generic-glibc/features.h:197:9
 pub const _DEFAULT_SOURCE = @as(c_int, 1);
 pub const __GLIBC_USE_ISOC2Y = @as(c_int, 0);
 pub const __GLIBC_USE_ISOC23 = @as(c_int, 0);
 pub const __USE_ISOC11 = @as(c_int, 1);
 pub const __USE_POSIX_IMPLICITLY = @as(c_int, 1);
 pub const _POSIX_SOURCE = @as(c_int, 1);
-pub const _POSIX_C_SOURCE = @as(c_long, 200809);
+pub const _POSIX_C_SOURCE = @as(c_long, 202405);
 pub const __USE_POSIX = @as(c_int, 1);
 pub const __USE_POSIX2 = @as(c_int, 1);
 pub const __USE_POSIX199309 = @as(c_int, 1);
@@ -3154,6 +3181,7 @@ pub const __USE_ISOC95 = @as(c_int, 1);
 pub const __USE_ISOC99 = @as(c_int, 1);
 pub const __USE_XOPEN2K8 = @as(c_int, 1);
 pub const _ATFILE_SOURCE = @as(c_int, 1);
+pub const __USE_XOPEN2K24 = @as(c_int, 1);
 pub const __WORDSIZE = @as(c_int, 64);
 pub const __WORDSIZE_TIME64_COMPAT32 = @as(c_int, 1);
 pub const __SYSCALL_WORDSIZE = @as(c_int, 64);
@@ -3173,26 +3201,25 @@ pub const __STDC_IEC_60559_COMPLEX__ = @as(c_long, 201404);
 pub const __STDC_ISO_10646__ = @as(c_long, 201706);
 pub const __GNU_LIBRARY__ = @as(c_int, 6);
 pub const __GLIBC__ = @as(c_int, 2);
-pub const __GLIBC_MINOR__ = @as(c_int, 41);
 pub inline fn __GLIBC_PREREQ(maj: anytype, min: anytype) @TypeOf(((__GLIBC__ << @as(c_int, 16)) + __GLIBC_MINOR__) >= ((maj << @as(c_int, 16)) + min)) {
     _ = &maj;
     _ = &min;
     return ((__GLIBC__ << @as(c_int, 16)) + __GLIBC_MINOR__) >= ((maj << @as(c_int, 16)) + min);
 }
 pub const _SYS_CDEFS_H = @as(c_int, 1);
-pub const __glibc_has_attribute = @compileError("unable to translate macro: undefined identifier `__has_attribute`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:45:10
+pub const __glibc_has_attribute = @compileError("unable to translate macro: undefined identifier `__has_attribute`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:45:10
 pub inline fn __glibc_has_builtin(name: anytype) @TypeOf(__builtin.has_builtin(name)) {
     _ = &name;
     return __builtin.has_builtin(name);
 }
-pub const __glibc_has_extension = @compileError("unable to translate macro: undefined identifier `__has_extension`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:55:10
-pub const __LEAF = @compileError("unable to translate macro: undefined identifier `__leaf__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:65:11
-pub const __LEAF_ATTR = @compileError("unable to translate macro: undefined identifier `__leaf__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:66:11
-pub const __THROW = @compileError("unable to translate macro: undefined identifier `__nothrow__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:79:11
-pub const __THROWNL = @compileError("unable to translate macro: undefined identifier `__nothrow__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:80:11
-pub const __NTH = @compileError("unable to translate macro: undefined identifier `__nothrow__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:81:11
-pub const __NTHNL = @compileError("unable to translate macro: undefined identifier `__nothrow__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:82:11
-pub const __COLD = @compileError("unable to translate macro: undefined identifier `__cold__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:102:11
+pub const __glibc_has_extension = @compileError("unable to translate macro: undefined identifier `__has_extension`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:55:10
+pub const __LEAF = @compileError("unable to translate macro: undefined identifier `__leaf__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:65:11
+pub const __LEAF_ATTR = @compileError("unable to translate macro: undefined identifier `__leaf__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:66:11
+pub const __THROW = @compileError("unable to translate macro: undefined identifier `__nothrow__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:79:11
+pub const __THROWNL = @compileError("unable to translate macro: undefined identifier `__nothrow__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:80:11
+pub const __NTH = @compileError("unable to translate macro: undefined identifier `__nothrow__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:81:11
+pub const __NTHNL = @compileError("unable to translate macro: undefined identifier `__nothrow__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:82:11
+pub const __COLD = @compileError("unable to translate macro: undefined identifier `__cold__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:102:11
 pub inline fn __P(args: anytype) @TypeOf(args) {
     _ = &args;
     return args;
@@ -3201,8 +3228,8 @@ pub inline fn __PMT(args: anytype) @TypeOf(args) {
     _ = &args;
     return args;
 }
-pub const __CONCAT = @compileError("unable to translate C expr: unexpected token '##'"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:131:9
-pub const __STRING = @compileError("unable to translate C expr: unexpected token ''"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:132:9
+pub const __CONCAT = @compileError("unable to translate C expr: unexpected token '##'"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:131:9
+pub const __STRING = @compileError("unable to translate C expr: unexpected token ''"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:132:9
 pub const __ptr_t = ?*anyopaque;
 pub const __BEGIN_DECLS = "";
 pub const __END_DECLS = "";
@@ -3223,14 +3250,14 @@ pub inline fn __glibc_objsize(__o: anytype) @TypeOf(__bos(__o)) {
     _ = &__o;
     return __bos(__o);
 }
-pub const __warnattr = @compileError("unable to translate macro: undefined identifier `__warning__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:366:10
-pub const __errordecl = @compileError("unable to translate macro: undefined identifier `__error__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:367:10
-pub const __flexarr = @compileError("unable to translate C expr: unexpected token '['"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:379:10
+pub const __warnattr = @compileError("unable to translate macro: undefined identifier `__warning__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:366:10
+pub const __errordecl = @compileError("unable to translate macro: undefined identifier `__error__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:367:10
+pub const __flexarr = @compileError("unable to translate C expr: unexpected token '['"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:379:10
 pub const __glibc_c99_flexarr_available = @as(c_int, 1);
-pub const __REDIRECT = @compileError("unable to translate C expr: unexpected token '__asm__'"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:410:10
-pub const __REDIRECT_NTH = @compileError("unable to translate C expr: unexpected token '__asm__'"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:417:11
-pub const __REDIRECT_NTHNL = @compileError("unable to translate C expr: unexpected token '__asm__'"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:419:11
-pub const __ASMNAME = @compileError("unable to translate macro: undefined identifier `__USER_LABEL_PREFIX__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:422:10
+pub const __REDIRECT = @compileError("unable to translate C expr: unexpected token '__asm__'"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:410:10
+pub const __REDIRECT_NTH = @compileError("unable to translate C expr: unexpected token '__asm__'"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:417:11
+pub const __REDIRECT_NTHNL = @compileError("unable to translate C expr: unexpected token '__asm__'"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:419:11
+pub const __ASMNAME = @compileError("unable to translate macro: undefined identifier `__USER_LABEL_PREFIX__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:422:10
 pub inline fn __ASMNAME2(prefix: anytype, cname: anytype) @TypeOf(__STRING(prefix) ++ cname) {
     _ = &prefix;
     _ = &cname;
@@ -3238,34 +3265,34 @@ pub inline fn __ASMNAME2(prefix: anytype, cname: anytype) @TypeOf(__STRING(prefi
 }
 pub const __REDIRECT_FORTIFY = __REDIRECT;
 pub const __REDIRECT_FORTIFY_NTH = __REDIRECT_NTH;
-pub const __attribute_malloc__ = @compileError("unable to translate macro: undefined identifier `__malloc__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:452:10
-pub const __attribute_alloc_size__ = @compileError("unable to translate macro: undefined identifier `__alloc_size__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:460:10
-pub const __attribute_alloc_align__ = @compileError("unable to translate macro: undefined identifier `__alloc_align__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:469:10
-pub const __attribute_pure__ = @compileError("unable to translate macro: undefined identifier `__pure__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:479:10
-pub const __attribute_const__ = @compileError("unable to translate C expr: unexpected token '__attribute__'"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:486:10
-pub const __attribute_maybe_unused__ = @compileError("unable to translate macro: undefined identifier `__unused__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:492:10
-pub const __attribute_used__ = @compileError("unable to translate macro: undefined identifier `__used__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:501:10
-pub const __attribute_noinline__ = @compileError("unable to translate macro: undefined identifier `__noinline__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:502:10
-pub const __attribute_deprecated__ = @compileError("unable to translate macro: undefined identifier `__deprecated__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:510:10
-pub const __attribute_deprecated_msg__ = @compileError("unable to translate macro: undefined identifier `__deprecated__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:520:10
-pub const __attribute_format_arg__ = @compileError("unable to translate macro: undefined identifier `__format_arg__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:533:10
-pub const __attribute_format_strfmon__ = @compileError("unable to translate macro: undefined identifier `__format__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:543:10
-pub const __attribute_nonnull__ = @compileError("unable to translate macro: undefined identifier `__nonnull__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:555:11
+pub const __attribute_malloc__ = @compileError("unable to translate macro: undefined identifier `__malloc__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:452:10
+pub const __attribute_alloc_size__ = @compileError("unable to translate macro: undefined identifier `__alloc_size__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:460:10
+pub const __attribute_alloc_align__ = @compileError("unable to translate macro: undefined identifier `__alloc_align__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:469:10
+pub const __attribute_pure__ = @compileError("unable to translate macro: undefined identifier `__pure__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:479:10
+pub const __attribute_const__ = @compileError("unable to translate C expr: unexpected token '__attribute__'"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:486:10
+pub const __attribute_maybe_unused__ = @compileError("unable to translate macro: undefined identifier `__unused__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:492:10
+pub const __attribute_used__ = @compileError("unable to translate macro: undefined identifier `__used__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:501:10
+pub const __attribute_noinline__ = @compileError("unable to translate macro: undefined identifier `__noinline__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:502:10
+pub const __attribute_deprecated__ = @compileError("unable to translate macro: undefined identifier `__deprecated__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:510:10
+pub const __attribute_deprecated_msg__ = @compileError("unable to translate macro: undefined identifier `__deprecated__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:520:10
+pub const __attribute_format_arg__ = @compileError("unable to translate macro: undefined identifier `__format_arg__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:533:10
+pub const __attribute_format_strfmon__ = @compileError("unable to translate macro: undefined identifier `__format__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:543:10
+pub const __attribute_nonnull__ = @compileError("unable to translate macro: undefined identifier `__nonnull__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:555:11
 pub inline fn __nonnull(params: anytype) @TypeOf(__attribute_nonnull__(params)) {
     _ = &params;
     return __attribute_nonnull__(params);
 }
-pub const __returns_nonnull = @compileError("unable to translate macro: undefined identifier `__returns_nonnull__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:568:10
-pub const __attribute_warn_unused_result__ = @compileError("unable to translate macro: undefined identifier `__warn_unused_result__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:577:10
+pub const __returns_nonnull = @compileError("unable to translate macro: undefined identifier `__returns_nonnull__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:568:10
+pub const __attribute_warn_unused_result__ = @compileError("unable to translate macro: undefined identifier `__warn_unused_result__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:577:10
 pub const __wur = "";
-pub const __always_inline = @compileError("unable to translate macro: undefined identifier `__always_inline__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:595:10
-pub const __attribute_artificial__ = @compileError("unable to translate macro: undefined identifier `__artificial__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:604:10
-pub const __extern_inline = @compileError("unable to translate C expr: unexpected token 'extern'"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:626:11
-pub const __extern_always_inline = @compileError("unable to translate C expr: unexpected token 'extern'"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:627:11
+pub const __always_inline = @compileError("unable to translate macro: undefined identifier `__always_inline__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:595:10
+pub const __attribute_artificial__ = @compileError("unable to translate macro: undefined identifier `__artificial__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:604:10
+pub const __extern_inline = @compileError("unable to translate C expr: unexpected token 'extern'"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:626:11
+pub const __extern_always_inline = @compileError("unable to translate C expr: unexpected token 'extern'"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:627:11
 pub const __fortify_function = __extern_always_inline ++ __attribute_artificial__;
-pub const __va_arg_pack = @compileError("unable to translate macro: undefined identifier `__builtin_va_arg_pack`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:638:10
-pub const __va_arg_pack_len = @compileError("unable to translate macro: undefined identifier `__builtin_va_arg_pack_len`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:639:10
-pub const __restrict_arr = @compileError("unable to translate C expr: unexpected token '__restrict'"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:666:10
+pub const __va_arg_pack = @compileError("unable to translate macro: undefined identifier `__builtin_va_arg_pack`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:638:10
+pub const __va_arg_pack_len = @compileError("unable to translate macro: undefined identifier `__builtin_va_arg_pack_len`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:639:10
+pub const __restrict_arr = @compileError("unable to translate C expr: unexpected token '__restrict'"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:666:10
 pub inline fn __glibc_unlikely(cond: anytype) @TypeOf(__builtin.expect(cond, @as(c_int, 0))) {
     _ = &cond;
     return __builtin.expect(cond, @as(c_int, 0));
@@ -3322,9 +3349,10 @@ pub inline fn __REDIRECT_NTH_LDBL(name: anytype, proto: anytype, alias: anytype)
     _ = &alias;
     return __REDIRECT_NTH(name, proto, alias);
 }
-pub const __glibc_macro_warning1 = @compileError("unable to translate macro: undefined identifier `_Pragma`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:807:10
-pub const __glibc_macro_warning = @compileError("unable to translate macro: undefined identifier `GCC`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:808:10
+pub const __glibc_macro_warning1 = @compileError("unable to translate macro: undefined identifier `_Pragma`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:807:10
+pub const __glibc_macro_warning = @compileError("unable to translate macro: undefined identifier `GCC`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:808:10
 pub const __HAVE_GENERIC_SELECTION = @as(c_int, 1);
+pub const __glibc_const_generic = @compileError("unable to translate C expr: expected type instead got 'const'"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:837:10
 pub inline fn __fortified_attr_access(a: anytype, o: anytype, s: anytype) void {
     _ = &a;
     _ = &o;
@@ -3345,8 +3373,8 @@ pub inline fn __attr_dealloc(dealloc: anytype, argno: anytype) void {
     return;
 }
 pub const __attr_dealloc_free = "";
-pub const __attribute_returns_twice__ = @compileError("unable to translate macro: undefined identifier `__returns_twice__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:872:10
-pub const __attribute_struct_may_alias__ = @compileError("unable to translate macro: undefined identifier `__may_alias__`"); // /usr/include/x86_64-linux-gnu/sys/cdefs.h:881:10
+pub const __attribute_returns_twice__ = @compileError("unable to translate macro: undefined identifier `__returns_twice__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:884:10
+pub const __attribute_struct_may_alias__ = @compileError("unable to translate macro: undefined identifier `__may_alias__`"); // /usr/lib/zig/libc/include/generic-glibc/sys/cdefs.h:893:10
 pub const __stub___compat_bdflush = "";
 pub const __stub_chflags = "";
 pub const __stub_fchflags = "";
@@ -3403,7 +3431,7 @@ pub const __KEY_T_TYPE = __S32_TYPE;
 pub const __CLOCKID_T_TYPE = __S32_TYPE;
 pub const __TIMER_T_TYPE = ?*anyopaque;
 pub const __BLKSIZE_T_TYPE = __SYSCALL_SLONG_TYPE;
-pub const __FSID_T_TYPE = @compileError("unable to translate macro: undefined identifier `__val`"); // /usr/include/x86_64-linux-gnu/bits/typesizes.h:73:9
+pub const __FSID_T_TYPE = @compileError("unable to translate macro: undefined identifier `__val`"); // /usr/lib/zig/libc/include/x86-linux-gnu/bits/typesizes.h:73:9
 pub const __SSIZE_T_TYPE = __SWORD_TYPE;
 pub const __CPU_MASK_TYPE = __SYSCALL_ULONG_TYPE;
 pub const __OFF_T_MATCHES_OFF64_T = @as(c_int, 1);
@@ -3421,6 +3449,8 @@ pub const _BITS_STDINT_INTN_H = @as(c_int, 1);
 pub const _BITS_STDINT_UINTN_H = @as(c_int, 1);
 pub const _BITS_STDINT_LEAST_H = @as(c_int, 1);
 pub const __intptr_t_defined = "";
+pub const __INT64_C = __helpers.L_SUFFIX;
+pub const __UINT64_C = __helpers.UL_SUFFIX;
 pub const INT8_MIN = -@as(c_int, 128);
 pub const INT16_MIN = -@as(c_int, 32767) - @as(c_int, 1);
 pub const INT32_MIN = -__helpers.promoteIntLiteral(c_int, 2147483647, .decimal) - @as(c_int, 1);
@@ -3502,7 +3532,7 @@ pub const __need_wchar_t = "";
 pub const __need_NULL = "";
 pub const __STDC_VERSION_STDDEF_H__ = @as(c_long, 202311);
 pub const NULL = __helpers.cast(?*anyopaque, @as(c_int, 0));
-pub const offsetof = @compileError("unable to translate macro: undefined identifier `__builtin_offsetof`"); // /home/arnaud_berthomier/zig/zig-x86_64-linux-0.16.0/lib/compiler/aro/include/stddef.h:18:9
+pub const offsetof = @compileError("unable to translate macro: undefined identifier `__builtin_offsetof`"); // /usr/lib/zig/compiler/aro/include/stddef.h:18:9
 pub const _STDLIB_H = @as(c_int, 1);
 pub const WNOHANG = @as(c_int, 1);
 pub const WUNTRACED = @as(c_int, 2);
@@ -3589,8 +3619,8 @@ pub const __HAVE_FLOAT128 = @as(c_int, 1);
 pub const __HAVE_DISTINCT_FLOAT128 = @as(c_int, 1);
 pub const __HAVE_FLOAT64X = @as(c_int, 1);
 pub const __HAVE_FLOAT64X_LONG_DOUBLE = @as(c_int, 1);
-pub const __f128 = @compileError("unable to translate macro: undefined identifier `f128`"); // /usr/include/x86_64-linux-gnu/bits/floatn.h:72:12
-pub const __CFLOAT128 = @compileError("unable to translate: invalid numeric type"); // /usr/include/x86_64-linux-gnu/bits/floatn.h:86:12
+pub const __f128 = @compileError("unable to translate macro: undefined identifier `f128`"); // /usr/lib/zig/libc/include/x86-linux-gnu/bits/floatn.h:72:12
+pub const __CFLOAT128 = @compileError("unable to translate: invalid numeric type"); // /usr/lib/zig/libc/include/x86-linux-gnu/bits/floatn.h:86:12
 pub const _BITS_FLOATN_COMMON_H = "";
 pub const __HAVE_FLOAT16 = @as(c_int, 0);
 pub const __HAVE_FLOAT32 = @as(c_int, 1);
@@ -3605,14 +3635,14 @@ pub const __HAVE_DISTINCT_FLOAT64X = @as(c_int, 0);
 pub const __HAVE_DISTINCT_FLOAT128X = __HAVE_FLOAT128X;
 pub const __HAVE_FLOAT128_UNLIKE_LDBL = (__HAVE_DISTINCT_FLOAT128 != 0) and (__LDBL_MANT_DIG__ != @as(c_int, 113));
 pub const __HAVE_FLOATN_NOT_TYPEDEF = @as(c_int, 1);
-pub const __f32 = @compileError("unable to translate macro: undefined identifier `f32`"); // /usr/include/x86_64-linux-gnu/bits/floatn-common.h:93:12
-pub const __f64 = @compileError("unable to translate macro: undefined identifier `f64`"); // /usr/include/x86_64-linux-gnu/bits/floatn-common.h:105:12
-pub const __f32x = @compileError("unable to translate macro: undefined identifier `f32x`"); // /usr/include/x86_64-linux-gnu/bits/floatn-common.h:113:12
-pub const __f64x = @compileError("unable to translate macro: undefined identifier `f64x`"); // /usr/include/x86_64-linux-gnu/bits/floatn-common.h:125:12
-pub const __CFLOAT32 = @compileError("unable to translate: invalid numeric type"); // /usr/include/x86_64-linux-gnu/bits/floatn-common.h:151:12
-pub const __CFLOAT64 = @compileError("unable to translate: invalid numeric type"); // /usr/include/x86_64-linux-gnu/bits/floatn-common.h:163:12
-pub const __CFLOAT32X = @compileError("unable to translate: invalid numeric type"); // /usr/include/x86_64-linux-gnu/bits/floatn-common.h:171:12
-pub const __CFLOAT64X = @compileError("unable to translate: invalid numeric type"); // /usr/include/x86_64-linux-gnu/bits/floatn-common.h:183:12
+pub const __f32 = @compileError("unable to translate macro: undefined identifier `f32`"); // /usr/lib/zig/libc/include/generic-glibc/bits/floatn-common.h:93:12
+pub const __f64 = @compileError("unable to translate macro: undefined identifier `f64`"); // /usr/lib/zig/libc/include/generic-glibc/bits/floatn-common.h:105:12
+pub const __f32x = @compileError("unable to translate macro: undefined identifier `f32x`"); // /usr/lib/zig/libc/include/generic-glibc/bits/floatn-common.h:113:12
+pub const __f64x = @compileError("unable to translate macro: undefined identifier `f64x`"); // /usr/lib/zig/libc/include/generic-glibc/bits/floatn-common.h:125:12
+pub const __CFLOAT32 = @compileError("unable to translate: invalid numeric type"); // /usr/lib/zig/libc/include/generic-glibc/bits/floatn-common.h:151:12
+pub const __CFLOAT64 = @compileError("unable to translate: invalid numeric type"); // /usr/lib/zig/libc/include/generic-glibc/bits/floatn-common.h:163:12
+pub const __CFLOAT32X = @compileError("unable to translate: invalid numeric type"); // /usr/lib/zig/libc/include/generic-glibc/bits/floatn-common.h:171:12
+pub const __CFLOAT64X = @compileError("unable to translate: invalid numeric type"); // /usr/lib/zig/libc/include/generic-glibc/bits/floatn-common.h:183:12
 pub const __ldiv_t_defined = @as(c_int, 1);
 pub const __lldiv_t_defined = @as(c_int, 1);
 pub const RAND_MAX = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
@@ -3721,9 +3751,9 @@ pub inline fn le64toh(x: anytype) @TypeOf(__uint64_identity(x)) {
     return __uint64_identity(x);
 }
 pub const _SYS_SELECT_H = @as(c_int, 1);
-pub const __FD_ZERO = @compileError("unable to translate macro: undefined identifier `__i`"); // /usr/include/x86_64-linux-gnu/bits/select.h:25:9
-pub const __FD_SET = @compileError("unable to translate C expr: expected ')' instead got '|='"); // /usr/include/x86_64-linux-gnu/bits/select.h:32:9
-pub const __FD_CLR = @compileError("unable to translate C expr: expected ')' instead got '&='"); // /usr/include/x86_64-linux-gnu/bits/select.h:34:9
+pub const __FD_ZERO = @compileError("unable to translate macro: undefined identifier `__i`"); // /usr/lib/zig/libc/include/generic-glibc/bits/select.h:25:9
+pub const __FD_SET = @compileError("unable to translate C expr: expected ')' instead got '|='"); // /usr/lib/zig/libc/include/generic-glibc/bits/select.h:32:9
+pub const __FD_CLR = @compileError("unable to translate C expr: expected ')' instead got '&='"); // /usr/lib/zig/libc/include/generic-glibc/bits/select.h:34:9
 pub inline fn __FD_ISSET(d: anytype, s: anytype) @TypeOf((__FDS_BITS(s)[@as(usize, @intCast(__FD_ELT(d)))] & __FD_MASK(d)) != @as(c_int, 0)) {
     _ = &d;
     _ = &s;
@@ -3790,9 +3820,8 @@ pub const __ONCE_ALIGNMENT = "";
 pub const _BITS_ATOMIC_WIDE_COUNTER_H = "";
 pub const _THREAD_MUTEX_INTERNAL_H = @as(c_int, 1);
 pub const __PTHREAD_MUTEX_HAVE_PREV = @as(c_int, 1);
-pub const __PTHREAD_MUTEX_INITIALIZER = @compileError("unable to translate C expr: unexpected token '{'"); // /usr/include/x86_64-linux-gnu/bits/struct_mutex.h:56:10
+pub const __PTHREAD_MUTEX_INITIALIZER = @compileError("unable to translate C expr: unexpected token '{'"); // /usr/lib/zig/libc/include/x86-linux-gnu/bits/struct_mutex.h:55:10
 pub const _RWLOCK_INTERNAL_H = "";
-pub const __PTHREAD_RWLOCK_ELISION_EXTRA = @compileError("unable to translate C expr: unexpected token '{'"); // /usr/include/x86_64-linux-gnu/bits/struct_rwlock.h:40:11
 pub inline fn __PTHREAD_RWLOCK_INITIALIZER(__flags: anytype) @TypeOf(__flags) {
     _ = &__flags;
     return blk: {
@@ -3804,23 +3833,34 @@ pub inline fn __PTHREAD_RWLOCK_INITIALIZER(__flags: anytype) @TypeOf(__flags) {
         _ = @as(c_int, 0);
         _ = @as(c_int, 0);
         _ = @as(c_int, 0);
-        _ = &__PTHREAD_RWLOCK_ELISION_EXTRA;
+        _ = @as(c_int, 0);
         _ = @as(c_int, 0);
         break :blk __flags;
     };
 }
-pub const __ONCE_FLAG_INIT = @compileError("unable to translate C expr: unexpected token '{'"); // /usr/include/x86_64-linux-gnu/bits/thread-shared-types.h:114:9
+pub const __ONCE_FLAG_INIT = @compileError("unable to translate C expr: unexpected token '{'"); // /usr/lib/zig/libc/include/generic-glibc/bits/thread-shared-types.h:114:9
 pub const __have_pthread_attr_t = @as(c_int, 1);
 pub const _ALLOCA_H = @as(c_int, 1);
 pub const __COMPAR_FN_T = "";
+pub const __STDC_VERSION_STDARG_H__ = @as(c_int, 0);
+pub const va_start = @compileError("unable to translate macro: undefined identifier `__builtin_va_start`"); // /usr/lib/zig/compiler/aro/include/stdarg.h:12:9
+pub const va_end = @compileError("unable to translate macro: undefined identifier `__builtin_va_end`"); // /usr/lib/zig/compiler/aro/include/stdarg.h:14:9
+pub const va_arg = @compileError("unable to translate macro: undefined identifier `__builtin_va_arg`"); // /usr/lib/zig/compiler/aro/include/stdarg.h:15:9
+pub const __va_copy = @compileError("unable to translate macro: undefined identifier `__builtin_va_copy`"); // /usr/lib/zig/compiler/aro/include/stdarg.h:18:9
+pub const va_copy = @compileError("unable to translate macro: undefined identifier `__builtin_va_copy`"); // /usr/lib/zig/compiler/aro/include/stdarg.h:22:9
+pub const __GNUC_VA_LIST = @as(c_int, 1);
 pub const AERON_NULL_VALUE = -@as(c_int, 1);
-pub const AERON_CLIENT_ERROR_DRIVER_TIMEOUT = -@as(c_int, 1000);
-pub const AERON_CLIENT_ERROR_CLIENT_TIMEOUT = -@as(c_int, 1001);
-pub const AERON_CLIENT_ERROR_CONDUCTOR_SERVICE_TIMEOUT = -@as(c_int, 1002);
-pub const AERON_CLIENT_ERROR_BUFFER_FULL = -@as(c_int, 1003);
+pub const AERON_CLIENT_ERROR_DRIVER_TIMEOUT = @as(c_int, 1000);
+pub const AERON_CLIENT_ERROR_CLIENT_TIMEOUT = @as(c_int, 1001);
+pub const AERON_CLIENT_ERROR_CONDUCTOR_SERVICE_TIMEOUT = @as(c_int, 1002);
+pub const AERON_CLIENT_ERROR_BUFFER_FULL = @as(c_int, 1003);
+pub const AERON_CLIENT_ERROR_DRIVER_BUFFER_FULL = @as(c_int, 1004);
+pub const AERON_CLIENT_ERROR_CLIENT_ILLEGAL_STATE = @as(c_int, 1005);
+pub const AERON_CLIENT_ERROR_BROADCAST_RECEIVER_ILLEGAL_STATE = @as(c_int, 1006);
 pub const AERON_CLIENT_MAX_LOCAL_ADDRESS_STR_LEN = @as(c_int, 64);
 pub const AERON_RESPONSE_ADDRESS_TYPE_IPV4 = @as(c_int, 0x1);
 pub const AERON_RESPONSE_ADDRESS_TYPE_IPV6 = @as(c_int, 0x2);
+pub const AERON_FPRINTF = @compileError("unable to translate macro: undefined identifier `__FILE__`"); // include/aeronc.h:135:9
 pub const AERON_DIR_ENV_VAR = "AERON_DIR";
 pub const AERON_DRIVER_TIMEOUT_ENV_VAR = "AERON_DRIVER_TIMEOUT";
 pub const AERON_CLIENT_RESOURCE_LINGER_DURATION_ENV_VAR = "AERON_CLIENT_RESOURCE_LINGER_DURATION";
@@ -3830,12 +3870,12 @@ pub const AERON_CLIENT_NAME_ENV_VAR = "AERON_CLIENT_NAME";
 pub const AERON_AGENT_ON_START_FUNCTION_ENV_VAR = "AERON_AGENT_ON_START_FUNCTION";
 pub const AERON_COUNTER_CACHE_LINE_LENGTH = @as(c_uint, 64);
 pub const AERON_COUNTER_VALUE_LENGTH = __helpers.sizeof(aeron_counter_value_descriptor_t);
-pub const AERON_COUNTER_REGISTRATION_ID_OFFSET = @compileError("unable to translate macro: undefined identifier `registration_id`"); // aeron-1.48.6/aeron-client/src/main/c/aeronc.h:697:9
+pub const AERON_COUNTER_REGISTRATION_ID_OFFSET = @compileError("unable to translate macro: undefined identifier `registration_id`"); // include/aeronc.h:878:9
 pub const AERON_COUNTER_METADATA_LENGTH = __helpers.sizeof(aeron_counter_metadata_descriptor_t);
-pub const AERON_COUNTER_TYPE_ID_OFFSET = @compileError("unable to translate macro: undefined identifier `type_id`"); // aeron-1.48.6/aeron-client/src/main/c/aeronc.h:700:9
-pub const AERON_COUNTER_FREE_FOR_REUSE_DEADLINE_OFFSET = @compileError("unable to translate macro: undefined identifier `free_for_reuse_deadline_ms`"); // aeron-1.48.6/aeron-client/src/main/c/aeronc.h:701:9
-pub const AERON_COUNTER_KEY_OFFSET = @compileError("unable to translate macro: undefined identifier `key`"); // aeron-1.48.6/aeron-client/src/main/c/aeronc.h:702:9
-pub const AERON_COUNTER_LABEL_LENGTH_OFFSET = @compileError("unable to translate macro: undefined identifier `label`"); // aeron-1.48.6/aeron-client/src/main/c/aeronc.h:703:9
+pub const AERON_COUNTER_TYPE_ID_OFFSET = @compileError("unable to translate macro: undefined identifier `type_id`"); // include/aeronc.h:881:9
+pub const AERON_COUNTER_FREE_FOR_REUSE_DEADLINE_OFFSET = @compileError("unable to translate macro: undefined identifier `free_for_reuse_deadline_ms`"); // include/aeronc.h:882:9
+pub const AERON_COUNTER_KEY_OFFSET = @compileError("unable to translate macro: undefined identifier `key`"); // include/aeronc.h:883:9
+pub const AERON_COUNTER_LABEL_LENGTH_OFFSET = @compileError("unable to translate macro: undefined identifier `label`"); // include/aeronc.h:884:9
 pub const AERON_COUNTER_MAX_LABEL_LENGTH = __helpers.sizeof(__helpers.cast([*c]aeron_counter_metadata_descriptor_t, NULL).*.label);
 pub const AERON_COUNTER_MAX_KEY_LENGTH = __helpers.sizeof(__helpers.cast([*c]aeron_counter_metadata_descriptor_t, NULL).*.key);
 pub const AERON_COUNTER_MAX_CLIENT_NAME_LENGTH = @as(c_int, 100);
@@ -3866,6 +3906,7 @@ pub const AERON_THREAD_H = "";
 pub const AERON_DRIVER_PLATFORM_H = "";
 pub const AERON_COMPILER_GCC = @as(c_int, 1);
 pub const AERON_CPU_X64 = @as(c_int, 1);
+pub const AERON_THREAD_NAME_MAX_LENGTH = UINT16_C(@as(c_int, 15));
 pub const _PTHREAD_H = @as(c_int, 1);
 pub const _SCHED_H = @as(c_int, 1);
 pub const _BITS_SCHED_H = @as(c_int, 1);
@@ -3884,17 +3925,17 @@ pub inline fn __CPUMASK(cpu: anytype) @TypeOf(__helpers.cast(__cpu_mask, @as(c_i
     _ = &cpu;
     return __helpers.cast(__cpu_mask, @as(c_int, 1)) << __helpers.rem(cpu, __NCPUBITS);
 }
-pub const __CPU_ZERO_S = @compileError("unable to translate C expr: unexpected token 'do'"); // /usr/include/x86_64-linux-gnu/bits/cpu-set.h:46:10
-pub const __CPU_SET_S = @compileError("unable to translate macro: undefined identifier `__cpu`"); // /usr/include/x86_64-linux-gnu/bits/cpu-set.h:58:9
-pub const __CPU_CLR_S = @compileError("unable to translate macro: undefined identifier `__cpu`"); // /usr/include/x86_64-linux-gnu/bits/cpu-set.h:65:9
-pub const __CPU_ISSET_S = @compileError("unable to translate macro: undefined identifier `__cpu`"); // /usr/include/x86_64-linux-gnu/bits/cpu-set.h:72:9
+pub const __CPU_ZERO_S = @compileError("unable to translate C expr: unexpected token 'do'"); // /usr/lib/zig/libc/include/generic-glibc/bits/cpu-set.h:46:10
+pub const __CPU_SET_S = @compileError("unable to translate macro: undefined identifier `__cpu`"); // /usr/lib/zig/libc/include/generic-glibc/bits/cpu-set.h:58:9
+pub const __CPU_CLR_S = @compileError("unable to translate macro: undefined identifier `__cpu`"); // /usr/lib/zig/libc/include/generic-glibc/bits/cpu-set.h:65:9
+pub const __CPU_ISSET_S = @compileError("unable to translate macro: undefined identifier `__cpu`"); // /usr/lib/zig/libc/include/generic-glibc/bits/cpu-set.h:72:9
 pub inline fn __CPU_COUNT_S(setsize: anytype, cpusetp: anytype) @TypeOf(__sched_cpucount(setsize, cpusetp)) {
     _ = &setsize;
     _ = &cpusetp;
     return __sched_cpucount(setsize, cpusetp);
 }
-pub const __CPU_EQUAL_S = @compileError("unable to translate macro: undefined identifier `__builtin_memcmp`"); // /usr/include/x86_64-linux-gnu/bits/cpu-set.h:84:10
-pub const __CPU_OP_S = @compileError("unable to translate macro: undefined identifier `__dest`"); // /usr/include/x86_64-linux-gnu/bits/cpu-set.h:99:9
+pub const __CPU_EQUAL_S = @compileError("unable to translate macro: undefined identifier `__builtin_memcmp`"); // /usr/lib/zig/libc/include/generic-glibc/bits/cpu-set.h:84:10
+pub const __CPU_OP_S = @compileError("unable to translate macro: undefined identifier `__dest`"); // /usr/lib/zig/libc/include/generic-glibc/bits/cpu-set.h:99:9
 pub inline fn __CPU_ALLOC_SIZE(count: anytype) @TypeOf(__helpers.div((count + __NCPUBITS) - @as(c_int, 1), __NCPUBITS) * __helpers.sizeof(__cpu_mask)) {
     _ = &count;
     return __helpers.div((count + __NCPUBITS) - @as(c_int, 1), __NCPUBITS) * __helpers.sizeof(__cpu_mask);
@@ -3907,7 +3948,7 @@ pub inline fn __CPU_FREE(cpuset: anytype) @TypeOf(__sched_cpufree(cpuset)) {
     _ = &cpuset;
     return __sched_cpufree(cpuset);
 }
-pub const sched_priority = @compileError("unable to translate macro: undefined identifier `sched_priority`"); // /usr/include/sched.h:47:9
+pub const sched_priority = @compileError("unable to translate macro: undefined identifier `sched_priority`"); // /usr/lib/zig/libc/include/generic-glibc/sched.h:47:9
 pub const __sched_priority = sched_priority;
 pub const _TIME_H = @as(c_int, 1);
 pub const _BITS_TIME_H = @as(c_int, 1);
@@ -3936,15 +3977,15 @@ pub inline fn __isleap(year: anytype) @TypeOf((__helpers.rem(year, @as(c_int, 4)
 pub const _BITS_SETJMP_H = @as(c_int, 1);
 pub const __jmp_buf_tag_defined = @as(c_int, 1);
 pub const PTHREAD_STACK_MIN = @as(c_int, 16384);
-pub const PTHREAD_MUTEX_INITIALIZER = @compileError("unable to translate C expr: unexpected token '{'"); // /usr/include/pthread.h:90:9
-pub const PTHREAD_RWLOCK_INITIALIZER = @compileError("unable to translate C expr: unexpected token '{'"); // /usr/include/pthread.h:114:10
-pub const PTHREAD_COND_INITIALIZER = @compileError("unable to translate C expr: unexpected token '{'"); // /usr/include/pthread.h:155:9
+pub const PTHREAD_MUTEX_INITIALIZER = @compileError("unable to translate C expr: unexpected token '{'"); // /usr/lib/zig/libc/include/generic-glibc/pthread.h:90:9
+pub const PTHREAD_RWLOCK_INITIALIZER = @compileError("unable to translate C expr: unexpected token '{'"); // /usr/lib/zig/libc/include/generic-glibc/pthread.h:114:10
+pub const PTHREAD_COND_INITIALIZER = @compileError("unable to translate C expr: unexpected token '{'"); // /usr/lib/zig/libc/include/generic-glibc/pthread.h:155:9
 pub const PTHREAD_CANCELED = __helpers.cast(?*anyopaque, -@as(c_int, 1));
 pub const PTHREAD_ONCE_INIT = @as(c_int, 0);
 pub const PTHREAD_BARRIER_SERIAL_THREAD = -@as(c_int, 1);
 pub const __cleanup_fct_attribute = "";
-pub const pthread_cleanup_push = @compileError("unable to translate macro: undefined identifier `__cancel_buf`"); // /usr/include/pthread.h:681:10
-pub const pthread_cleanup_pop = @compileError("unable to translate macro: undefined identifier `__cancel_buf`"); // /usr/include/pthread.h:702:10
+pub const pthread_cleanup_push = @compileError("unable to translate macro: undefined identifier `__cancel_buf`"); // /usr/lib/zig/libc/include/generic-glibc/pthread.h:681:10
+pub const pthread_cleanup_pop = @compileError("unable to translate macro: undefined identifier `__cancel_buf`"); // /usr/lib/zig/libc/include/generic-glibc/pthread.h:702:10
 pub inline fn __sigsetjmp_cancel(env: anytype, savemask: anytype) @TypeOf(__sigsetjmp(__helpers.cast([*c]struct___jmp_buf_tag, __helpers.cast(?*anyopaque, env)), savemask)) {
     _ = &env;
     _ = &savemask;
@@ -3952,10 +3993,6 @@ pub inline fn __sigsetjmp_cancel(env: anytype, savemask: anytype) @TypeOf(__sigs
 }
 pub const AERON_INIT_ONCE = pthread_once_t;
 pub const AERON_INIT_ONCE_VALUE = PTHREAD_ONCE_INIT;
-pub const aeron_mutex_init = pthread_mutex_init;
-pub const aeron_mutex_lock = pthread_mutex_lock;
-pub const aeron_mutex_unlock = pthread_mutex_unlock;
-pub const aeron_mutex_destroy = pthread_mutex_destroy;
 pub const aeron_thread_once = pthread_once;
 pub const aeron_thread_attr_init = pthread_attr_init;
 pub const aeron_thread_create = pthread_create;
@@ -3969,12 +4006,19 @@ pub const aeron_cond_destroy = pthread_cond_destroy;
 pub const aeron_cond_signal = pthread_cond_signal;
 pub const aeron_cond_wait = pthread_cond_wait;
 pub const AERON_ATOMIC_H = "";
+pub const AERON_ATOMIC_STR2 = @compileError("unable to translate C expr: unexpected token ''"); // include/concurrent/aeron_atomic.h:22:9
+pub inline fn AERON_ATOMIC_STR(x: anytype) @TypeOf(AERON_ATOMIC_STR2(x)) {
+    _ = &x;
+    return AERON_ATOMIC_STR2(x);
+}
+pub const AERON_ATOMIC_LOC = @compileError("unable to translate macro: undefined identifier `__FILE__`"); // include/concurrent/aeron_atomic.h:24:9
+pub const AERON_ATOMIC_ASSERT_VOLATILE_LVALUE = @compileError("unable to translate macro: undefined identifier `__builtin_types_compatible_p`"); // include/concurrent/aeron_atomic.h:44:9
 pub const AERON_ATOMIC64_GCC_X86_64_H = "";
-pub const AERON_GET_ACQUIRE = @compileError("unable to translate C expr: unexpected token 'do'"); // aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:23:9
-pub const AERON_SET_RELEASE = @compileError("unable to translate C expr: unexpected token 'do'"); // aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:31:9
-pub const AERON_GET_AND_ADD_INT64 = @compileError("unable to translate C expr: unexpected token 'do'"); // aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:39:9
-pub const AERON_GET_AND_ADD_INT32 = @compileError("unable to translate C expr: unexpected token 'do'"); // aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:49:9
-pub const AERON_DECL_ALIGNED = @compileError("unable to translate macro: undefined identifier `aligned`"); // aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_atomic64_gcc_x86_64.h:112:9
+pub const AERON_GET_ACQUIRE = @compileError("unable to translate C expr: unexpected token 'do'"); // include/concurrent/aeron_atomic64_gcc_x86_64.h:23:9
+pub const AERON_SET_RELEASE = @compileError("unable to translate C expr: unexpected token 'do'"); // include/concurrent/aeron_atomic64_gcc_x86_64.h:34:9
+pub const AERON_GET_AND_ADD_INT64 = @compileError("unable to translate C expr: unexpected token 'do'"); // include/concurrent/aeron_atomic64_gcc_x86_64.h:45:9
+pub const AERON_GET_AND_ADD_INT32 = @compileError("unable to translate C expr: unexpected token 'do'"); // include/concurrent/aeron_atomic64_gcc_x86_64.h:57:9
+pub const AERON_DECL_ALIGNED = @compileError("unable to translate macro: undefined identifier `aligned`"); // include/concurrent/aeron_atomic64_gcc_x86_64.h:125:9
 pub const AERON_COMMON_H = "";
 pub const AERON_MAX_PATH = @as(c_int, 4096);
 pub const AERON_AGENT_STATE_UNUSED = @as(c_int, 0);
@@ -3999,6 +4043,42 @@ pub const __GLIBC_USE_IEC_60559_FUNCS_EXT_C23 = @as(c_int, 0);
 pub const __GLIBC_USE_IEC_60559_TYPES_EXT = @as(c_int, 0);
 pub const _STRINGS_H = @as(c_int, 1);
 pub const AERON_UDP_PROTOCOL_H = "";
+pub const AERON_BITUTIL_H = "";
+pub const _ASSERT_H = @as(c_int, 1);
+pub const __ASSERT_VOID_CAST = @compileError("unable to translate C expr: unexpected token ''"); // /usr/lib/zig/libc/include/generic-glibc/assert.h:46:10
+pub const __ASSERT_VARIADIC = @as(c_int, 0);
+pub const assert = @compileError("unable to translate macro: undefined identifier `__FILE__`"); // /usr/lib/zig/libc/include/generic-glibc/assert.h:166:12
+pub const __ASSERT_FUNCTION = @compileError("unable to translate C expr: unexpected token '__extension__'"); // /usr/lib/zig/libc/include/generic-glibc/assert.h:189:12
+pub const static_assert = @compileError("unable to translate C expr: unexpected token '_Static_assert'"); // /usr/lib/zig/libc/include/generic-glibc/assert.h:207:10
+pub const AERON_CACHE_LINE_LENGTH = @as(c_uint, 64);
+pub inline fn AERON_ALIGN(value: anytype, alignment: anytype) @TypeOf((value + (alignment - @as(c_uint, 1))) & ~(alignment - @as(c_uint, 1))) {
+    _ = &value;
+    _ = &alignment;
+    return (value + (alignment - @as(c_uint, 1))) & ~(alignment - @as(c_uint, 1));
+}
+pub inline fn AERON_IS_ALIGNED(value: anytype, alignment: anytype) @TypeOf(@as(c_int, 0) == (value & (alignment - @as(c_uint, 1)))) {
+    _ = &value;
+    _ = &alignment;
+    return @as(c_int, 0) == (value & (alignment - @as(c_uint, 1)));
+}
+pub inline fn AERON_PADDED_SIZEOF(_struct: anytype) @TypeOf(AERON_ALIGN(__helpers.sizeof(_struct), __helpers.sizeof(i32))) {
+    _ = &_struct;
+    return AERON_ALIGN(__helpers.sizeof(_struct), __helpers.sizeof(i32));
+}
+pub inline fn AERON_IS_POWER_OF_TWO(value: anytype) @TypeOf((value > @as(c_int, 0)) and ((value & (~value + @as(c_uint, 1))) == value)) {
+    _ = &value;
+    return (value > @as(c_int, 0)) and ((value & (~value + @as(c_uint, 1))) == value);
+}
+pub inline fn AERON_MIN(a: anytype, b: anytype) @TypeOf(if (__helpers.cast(bool, a < b)) a else b) {
+    _ = &a;
+    _ = &b;
+    return if (__helpers.cast(bool, a < b)) a else b;
+}
+pub inline fn AERON_C_COND_EXPECT(exp: anytype, c: anytype) @TypeOf(__builtin.expect(exp, c)) {
+    _ = &exp;
+    _ = &c;
+    return __builtin.expect(exp, c);
+}
 pub const AERON_RES_HEADER_ADDRESS_LENGTH_IP4 = @as(c_uint, 4);
 pub const AERON_RES_HEADER_ADDRESS_LENGTH_IP6 = @as(c_uint, 16);
 pub const AERON_FRAME_HEADER_VERSION = @as(c_int, 0);
@@ -4015,7 +4095,9 @@ pub const AERON_HDR_TYPE_ATS_SETUP = INT16_C(@as(c_int, 0x09));
 pub const AERON_HDR_TYPE_ATS_SM = INT16_C(@as(c_int, 0x0A));
 pub const AERON_HDR_TYPE_RSP_SETUP = INT16_C(@as(c_int, 0x0B));
 pub const AERON_HDR_TYPE_EXT = INT16_C(-@as(c_int, 1));
+pub const AERON_FRAME_HEADER_LENGTH = __helpers.sizeof(aeron_frame_header_t);
 pub const AERON_DATA_HEADER_LENGTH = __helpers.sizeof(aeron_data_header_t);
+pub const AERON_FRAME_ALIGNMENT = UINT8_C(@as(c_int, 32));
 pub const AERON_DATA_HEADER_BEGIN_FLAG = UINT8_C(@as(c_int, 0x80));
 pub const AERON_DATA_HEADER_END_FLAG = UINT8_C(@as(c_int, 0x40));
 pub const AERON_DATA_HEADER_EOS_FLAG = UINT8_C(@as(c_int, 0x20));
@@ -4041,51 +4123,24 @@ pub const AERON_OPT_HDR_TYPE_ATS_SECRET = UINT16_C(@as(c_int, 0x0006));
 pub const AERON_OPT_HDR_TYPE_ATS_GROUP_TAG = UINT16_C(@as(c_int, 0x0007));
 pub const AERON_OPT_HDR_ALIGNMENT = @as(c_uint, 4);
 pub const AERON_ERROR_MAX_TEXT_LENGTH = @as(c_int, 1023);
-pub const AERON_ERROR_MAX_FRAME_LENGTH = __helpers.sizeof(aeron_error_t) + AERON_ERROR_MAX_TEXT_LENGTH;
+pub const AERON_ERROR_MAX_FRAME_LENGTH = __helpers.sizeof(aeron_error_header_t) + AERON_ERROR_MAX_TEXT_LENGTH;
 pub const AERON_ERROR_HAS_GROUP_TAG_FLAG = @as(c_int, 0x08);
-pub const AERON_BITUTIL_H = "";
-pub const _ASSERT_H = @as(c_int, 1);
-pub const __ASSERT_VOID_CAST = @compileError("unable to translate C expr: unexpected token ''"); // /usr/include/assert.h:40:10
-pub const _ASSERT_H_DECLS = "";
-pub const assert = @compileError("unable to translate macro: undefined identifier `__FILE__`"); // /usr/include/assert.h:118:11
-pub const __ASSERT_FUNCTION = @compileError("unable to translate C expr: unexpected token '__extension__'"); // /usr/include/assert.h:140:12
-pub const static_assert = @compileError("unable to translate C expr: unexpected token '_Static_assert'"); // /usr/include/assert.h:158:10
-pub const AERON_CACHE_LINE_LENGTH = @as(c_uint, 64);
-pub inline fn AERON_ALIGN(value: anytype, alignment: anytype) @TypeOf((value + (alignment - @as(c_uint, 1))) & ~(alignment - @as(c_uint, 1))) {
-    _ = &value;
-    _ = &alignment;
-    return (value + (alignment - @as(c_uint, 1))) & ~(alignment - @as(c_uint, 1));
-}
-pub inline fn AERON_PADDED_SIZEOF(_struct: anytype) @TypeOf(AERON_ALIGN(__helpers.sizeof(_struct), __helpers.sizeof(i32))) {
-    _ = &_struct;
-    return AERON_ALIGN(__helpers.sizeof(_struct), __helpers.sizeof(i32));
-}
-pub inline fn AERON_IS_POWER_OF_TWO(value: anytype) @TypeOf((value > @as(c_int, 0)) and ((value & (~value + @as(c_uint, 1))) == value)) {
-    _ = &value;
-    return (value > @as(c_int, 0)) and ((value & (~value + @as(c_uint, 1))) == value);
-}
-pub inline fn AERON_MIN(a: anytype, b: anytype) @TypeOf(if (__helpers.cast(bool, a < b)) a else b) {
-    _ = &a;
-    _ = &b;
-    return if (__helpers.cast(bool, a < b)) a else b;
-}
-pub inline fn AERON_C_COND_EXPECT(exp: anytype, c: anytype) @TypeOf(__builtin.expect(exp, c)) {
-    _ = &exp;
-    _ = &c;
-    return __builtin.expect(exp, c);
-}
 pub const AERON_MATH_H = "";
 pub const AERON_LOGBUFFER_PARTITION_COUNT = @as(c_int, 3);
 pub const AERON_LOGBUFFER_TERM_MIN_LENGTH = @as(c_int, 64) * @as(c_int, 1024);
 pub const AERON_LOGBUFFER_TERM_MAX_LENGTH = (@as(c_int, 1024) * @as(c_int, 1024)) * @as(c_int, 1024);
-pub const AERON_PAGE_MIN_SIZE = @as(c_int, 4) * @as(c_uint, 1024);
-pub const AERON_PAGE_MAX_SIZE = (@as(c_int, 1024) * @as(c_int, 1024)) * @as(c_uint, 1024);
-pub const AERON_LOGBUFFER_PADDING_SIZE = @as(c_uint, 64);
+pub const AERON_PAGE_MIN_SIZE = UINT32_C(@as(c_int, 4) * @as(c_int, 1024));
+pub const AERON_PAGE_MAX_SIZE = UINT32_C((@as(c_int, 1024) * @as(c_int, 1024)) * @as(c_int, 1024));
+pub const AERON_LOGBUFFER_PADDING_SIZE = UINT32_C(@as(c_int, 64));
 pub const AERON_LOGBUFFER_DEFAULT_FRAME_HEADER_MAX_LENGTH = AERON_CACHE_LINE_LENGTH * @as(c_int, 2);
+pub const AERON_LOGBUFFER_TYPE_CONCURRENT_PUBLICATION = UINT8_C(@as(c_int, 0));
+pub const AERON_LOGBUFFER_TYPE_EXCLUSIVE_PUBLICATION = UINT8_C(@as(c_int, 1));
+pub const AERON_LOGBUFFER_TYPE_PUBLICATION_IMAGE = UINT8_C(@as(c_int, 2));
 pub const AERON_MAX_UDP_PAYLOAD_LENGTH = __helpers.promoteIntLiteral(c_int, 65504, .decimal);
 pub const AERON_LOGBUFFER_META_DATA_LENGTH = AERON_PAGE_MIN_SIZE;
-pub const AERON_LOGBUFFER_FRAME_ALIGNMENT = @as(c_int, 32);
-pub const AERON_LOGBUFFER_RAWTAIL_VOLATILE = @compileError("unable to translate macro: undefined identifier `active_term_count`"); // aeron-1.48.6/aeron-client/src/main/c/concurrent/aeron_logbuffer_descriptor.h:90:9
+pub const AERON_LOGBUFFER_MIN_FILE_SIZE = (AERON_LOGBUFFER_PARTITION_COUNT * AERON_LOGBUFFER_TERM_MIN_LENGTH) + AERON_LOGBUFFER_META_DATA_LENGTH;
+pub const AERON_LOGBUFFER_FRAME_ALIGNMENT = AERON_FRAME_ALIGNMENT;
+pub const AERON_LOGBUFFER_RAWTAIL_VOLATILE = @compileError("unable to translate macro: undefined identifier `active_term_count`"); // include/concurrent/aeron_logbuffer_descriptor.h:95:9
 pub const _UNISTD_H = @as(c_int, 1);
 pub const _POSIX_VERSION = @as(c_long, 200809);
 pub const __POSIX2_THIS_VERSION = @as(c_long, 200809);
@@ -4114,7 +4169,7 @@ pub const _POSIX_MEMLOCK = @as(c_long, 200809);
 pub const _POSIX_MEMLOCK_RANGE = @as(c_long, 200809);
 pub const _POSIX_MEMORY_PROTECTION = @as(c_long, 200809);
 pub const _POSIX_CHOWN_RESTRICTED = @as(c_int, 0);
-pub const _POSIX_VDISABLE = '\x00';
+pub const _POSIX_VDISABLE = @as(c_int, 0);
 pub const _POSIX_NO_TRUNC = @as(c_int, 1);
 pub const _XOPEN_REALTIME = @as(c_int, 1);
 pub const _XOPEN_REALTIME_THREADS = @as(c_int, 1);
@@ -4202,12 +4257,35 @@ pub const F_ULOCK = @as(c_int, 0);
 pub const F_LOCK = @as(c_int, 1);
 pub const F_TLOCK = @as(c_int, 2);
 pub const F_TEST = @as(c_int, 3);
-pub const AERON_FILEUTIL_ERROR_ENOSPC = @compileError("unable to translate macro: undefined identifier `ENOSPC`"); // aeron-1.48.6/aeron-client/src/main/c/util/aeron_fileutil.h:54:9
-pub const aeron_mkdir = @compileError("unable to translate macro: undefined identifier `mkdir`"); // aeron-1.48.6/aeron-client/src/main/c/util/aeron_fileutil.h:56:9
+pub const AERON_FILEUTIL_ERROR_ENOSPC = @compileError("unable to translate macro: undefined identifier `ENOSPC`"); // include/util/aeron_fileutil.h:66:9
+pub const aeron_mkdir = @compileError("unable to translate macro: undefined identifier `mkdir`"); // include/util/aeron_fileutil.h:68:9
 pub const AERON_PUBLICATIONS_DIR = "publications";
 pub const AERON_IMAGES_DIR = "images";
-pub const AERON_MPSC_CONCURRENT_ARRAY_QUEUE_H = "";
-pub const AERON_CONCURRENT_ARRAY_QUEUE_H = "";
+pub const AERON_MPSC_RB_H = "";
+pub const AERON_RB_H = "";
+pub const AERON_RB_TRAILER_LENGTH = __helpers.sizeof(aeron_rb_descriptor_t);
+pub const AERON_RB_ALIGNMENT = @as(c_int, 2) * __helpers.sizeof(i32);
+pub inline fn AERON_RB_MESSAGE_OFFSET(index_1: anytype) @TypeOf(index_1 + __helpers.sizeof(aeron_rb_record_descriptor_t)) {
+    _ = &index_1;
+    return index_1 + __helpers.sizeof(aeron_rb_record_descriptor_t);
+}
+pub const AERON_RB_RECORD_HEADER_LENGTH = __helpers.sizeof(aeron_rb_record_descriptor_t);
+pub inline fn AERON_RB_MAX_MESSAGE_LENGTH(capacity: anytype, min_capacity: anytype) @TypeOf(if (__helpers.cast(bool, capacity == min_capacity)) @as(c_int, 0) else __helpers.div(capacity, @as(c_int, 8))) {
+    _ = &capacity;
+    _ = &min_capacity;
+    return if (__helpers.cast(bool, capacity == min_capacity)) @as(c_int, 0) else __helpers.div(capacity, @as(c_int, 8));
+}
+pub inline fn AERON_RB_INVALID_MSG_TYPE_ID(id: anytype) @TypeOf(id < @as(c_int, 1)) {
+    _ = &id;
+    return id < @as(c_int, 1);
+}
+pub const AERON_RB_PADDING_MSG_TYPE_ID = -@as(c_int, 1);
+pub inline fn AERON_RB_IS_CAPACITY_VALID(capacity: anytype, min_capacity: anytype) @TypeOf(((AERON_IS_POWER_OF_TWO(capacity) != 0) and (capacity >= min_capacity)) and (capacity < INT32_MAX)) {
+    _ = &capacity;
+    _ = &min_capacity;
+    return ((AERON_IS_POWER_OF_TWO(capacity) != 0) and (capacity >= min_capacity)) and (capacity < INT32_MAX);
+}
+pub const AERON_MPSC_RB_MIN_CAPACITY = AERON_RB_RECORD_HEADER_LENGTH;
 pub const AERON_CNC_FILE = "cnc.dat";
 pub const AERON_CLIENT_COMMAND_QUEUE_CAPACITY = @as(c_int, 256);
 pub const timeval = struct_timeval;
@@ -4219,13 +4297,13 @@ pub const __pthread_rwlock_arch_t = struct___pthread_rwlock_arch_t;
 pub const __pthread_cond_s = struct___pthread_cond_s;
 pub const random_data = struct_random_data;
 pub const drand48_data = struct_drand48_data;
-pub const aeron_client_registering_resource_stct = struct_aeron_client_registering_resource_stct;
 pub const aeron_subscription_stct = struct_aeron_subscription_stct;
 pub const aeron_image_stct = struct_aeron_image_stct;
 pub const aeron_counters_reader_stct = struct_aeron_counters_reader_stct;
 pub const aeron_publication_error_values_stct = struct_aeron_publication_error_values_stct;
 pub const aeron_mapped_file_stct = struct_aeron_mapped_file_stct;
-pub const aeron_mpsc_concurrent_array_queue_stct = struct_aeron_mpsc_concurrent_array_queue_stct;
+pub const aeron_rb_descriptor_stct = struct_aeron_rb_descriptor_stct;
+pub const aeron_mpsc_rb_stct = struct_aeron_mpsc_rb_stct;
 pub const aeron_context_stct = struct_aeron_context_stct;
 pub const aeron_stct = struct_aeron_stct;
 pub const aeron_buffer_claim_stct = struct_aeron_buffer_claim_stct;
@@ -4236,6 +4314,7 @@ pub const aeron_header_values_frame_stct = struct_aeron_header_values_frame_stct
 pub const aeron_header_values_stct = struct_aeron_header_values_stct;
 pub const aeron_counter_stct = struct_aeron_counter_stct;
 pub const aeron_log_buffer_stct = struct_aeron_log_buffer_stct;
+pub const aeron_client_registering_resource_stct = struct_aeron_client_registering_resource_stct;
 pub const aeron_image_fragment_assembler_stct = struct_aeron_image_fragment_assembler_stct;
 pub const aeron_image_controlled_fragment_assembler_stct = struct_aeron_image_controlled_fragment_assembler_stct;
 pub const aeron_fragment_assembler_stct = struct_aeron_fragment_assembler_stct;
@@ -4271,8 +4350,8 @@ pub const aeron_setup_header_stct = struct_aeron_setup_header_stct;
 pub const aeron_data_header_stct = struct_aeron_data_header_stct;
 pub const aeron_nak_header_stct = struct_aeron_nak_header_stct;
 pub const aeron_status_message_header_stct = struct_aeron_status_message_header_stct;
-pub const aeron_error_stct = struct_aeron_error_stct;
 pub const aeron_status_message_optional_header_stct = struct_aeron_status_message_optional_header_stct;
+pub const aeron_error_header_stct = struct_aeron_error_header_stct;
 pub const aeron_rttm_header_stct = struct_aeron_rttm_header_stct;
 pub const aeron_resolution_header_stct = struct_aeron_resolution_header_stct;
 pub const aeron_resolution_header_ipv4_stct = struct_aeron_resolution_header_ipv4_stct;
@@ -4282,4 +4361,6 @@ pub const aeron_response_setup_header_stct = struct_aeron_response_setup_header_
 pub const aeron_logbuffer_metadata_stct = struct_aeron_logbuffer_metadata_stct;
 pub const aeron_mapped_buffer_stct = struct_aeron_mapped_buffer_stct;
 pub const aeron_mapped_raw_log_stct = struct_aeron_mapped_raw_log_stct;
-pub const aeron_queue_offer_result_stct = enum_aeron_queue_offer_result_stct;
+pub const aeron_rb_record_descriptor_stct = struct_aeron_rb_record_descriptor_stct;
+pub const aeron_rb_write_result_stct = enum_aeron_rb_write_result_stct;
+pub const aeron_rb_read_action_stct = enum_aeron_rb_read_action_stct;

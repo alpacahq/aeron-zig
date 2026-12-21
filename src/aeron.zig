@@ -44,7 +44,7 @@ fn agentStartFunc(state: ?*anyopaque, role_name: [*c]const u8) callconv(.c) void
         const cpu: u8 = @intCast(@intFromPtr(state));
         _ = aeronC.aeron_thread_set_affinity(role_name, cpu);
     }
-    aeronC.aeron_thread_set_name("aeron-conductor");
+    _ = aeronC.aeron_thread_set_name("aeron-conductor");
 }
 
 pub const CountersReader = struct {
@@ -129,8 +129,8 @@ pub const Aeron = struct {
         return err(aeronC.aeron_start(self.client));
     }
 
-    pub fn countersReader() !CountersReader {
-        aeronC.aeron_counters_reader();
+    pub fn countersReader(self: Aeron) !CountersReader {
+        return .{ .reader = aeronC.aeron_counters_reader(self.client) orelse return error.AeronError };
     }
 
     pub fn addSubscription(self: Aeron, uri: [*:0]const u8, stream_id: i32) !Subscription {

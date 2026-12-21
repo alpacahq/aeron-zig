@@ -44,7 +44,7 @@ fn agentStartFunc(state: ?*anyopaque, role_name: [*c]const u8) callconv(.c) void
         const cpu: u8 = @intCast(@intFromPtr(state));
         _ = aeronC.aeron_thread_set_affinity(role_name, cpu);
     }
-    aeronC.aeron_thread_set_name("aeron-conductor");
+    _ = aeronC.aeron_thread_set_name("aeron-conductor");
 }
 
 pub const CountersReader = struct {

@@ -1,4 +1,4 @@
-AERON_VERSION := 1.48.6
+AERON_VERSION := 1.54.4
 
 AERON_SOURCE  := aeron-$(AERON_VERSION)
 AERON_INCLUDE := $(AERON_SOURCE)/aeron-client/src/main/c
@@ -7,7 +7,11 @@ ARCH := $(shell uname -m)
 OS   := $(shell uname -s)
 
 .DEFAULT_GOAL := generate
-.PHONY: generate clean
+.PHONY: generate docker-generate clean
+
+docker-generate:
+	docker buildx build -f Dockerfile.generate \
+	  --build-arg AERON_VERSION=$(AERON_VERSION) --output type=local,dest=. .
 
 generate: $(AERON_SOURCE) lib/libaeron_static_musl.a lib/libaeron_static_libc.a lib/libaeron_libc.so lib/libaeron_musl.so src/aeronc.zig
 

@@ -2,7 +2,7 @@
     .name = .aeron,
     .fingerprint = 0x719229d8a05dc868,
     .version = "1.54.4",
-    .minimum_zig_version = "0.16.0",
+    .minimum_zig_version = "0.17.1",
     .paths = .{
         "build.zig",
         "build.zig.zon",

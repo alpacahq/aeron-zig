@@ -4,8 +4,8 @@ FROM --platform=$DRIVER_PLATFORM gcr.io/alpacahq/aeron-driver-c:v${AERON_VERSION
 FROM --platform=$DRIVER_PLATFORM gcr.io/alpacahq/aeron-driver-c:v${AERON_VERSION}-alpine AS musl
 
 # Run translate-c natively: the x86-64 Zig compiler can crash under Rosetta.
-FROM --platform=$BUILDPLATFORM alpine:3.24 AS generator
-RUN apk add --no-cache 'zig~0.16.0'
+FROM --platform=$BUILDPLATFORM alpine:3.25 AS generator
+RUN apk add --no-cache 'zig~0.17.1'
 
 WORKDIR /work
 COPY --from=glibc /usr/local/include/ include/

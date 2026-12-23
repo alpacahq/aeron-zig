@@ -17,7 +17,7 @@ pub const PublicationResult = enum(c_long) {
     _,
 
     pub fn isError(self: PublicationResult) bool {
-        return @intFromEnum(self) < 0;
+        return @backingInt(self) < 0;
     }
 };
 
@@ -284,7 +284,7 @@ pub const Publication = extern struct {
     publication: *aeronC.aeron_publication_t,
 
     pub fn tryClaim(self: Publication, length: usize, claim: *BufferClaim) PublicationResult {
-        return @enumFromInt(aeronC.aeron_publication_try_claim(self.publication, length, &claim.claim));
+        return @fromBackingInt(@intCast(aeronC.aeron_publication_try_claim(self.publication, length, &claim.claim)));
     }
 
     pub fn deinit(self: Publication) !void {
@@ -296,7 +296,7 @@ pub const ExclusivePublication = struct {
     publication: *aeronC.aeron_exclusive_publication_t,
 
     pub fn tryClaim(self: ExclusivePublication, length: usize, claim: *BufferClaim) PublicationResult {
-        return @enumFromInt(aeronC.aeron_exclusive_publication_try_claim(self.publication, length, &claim.claim));
+        return @fromBackingInt(@intCast(aeronC.aeron_exclusive_publication_try_claim(self.publication, length, &claim.claim)));
     }
 
     pub fn deinit(self: ExclusivePublication) !void {
